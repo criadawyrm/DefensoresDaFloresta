@@ -3,9 +3,9 @@ using UnityEngine.UI;
 
 public class SkillButton : MonoBehaviour
 {
-    [Header("ConfiguraÁıes UI")]
+    [Header("Configura√ß√µes UI")]
     [SerializeField] private Button _button;
-    [Tooltip("Uma imagem preta com transparÍncia (Alpha) que fica por cima do bot„o. O 'Image Type' dela deve ser 'Filled'.")]
+    [Tooltip("Uma imagem preta com transpar√™ncia (Alpha) que fica por cima do bot√£o. O 'Image Type' dela deve ser 'Filled'.")]
     [SerializeField] private Image _cooldownOverlay;
 
     [Header("Atributos da Habilidade")]
@@ -16,7 +16,7 @@ public class SkillButton : MonoBehaviour
 
     private void Start()
     {
-        // Garante que o bot„o j· comece pronto para usar
+        // Garante que o bot√£o j√° comece pronto para usar
         _cooldownOverlay.fillAmount = 0f;
         _isReady = true;
     }
@@ -28,7 +28,7 @@ public class SkillButton : MonoBehaviour
             // Diminui o tempo
             _currentCooldown -= Time.deltaTime;
 
-            // Atualiza a "tampinha" preta do bot„o descendo/subindo
+            // Atualiza a "tampinha" preta do bot√£o descendo/subindo
             _cooldownOverlay.fillAmount = _currentCooldown / _baseCooldownTime;
 
             if (_currentCooldown <= 0f)
@@ -39,7 +39,7 @@ public class SkillButton : MonoBehaviour
         }
     }
 
-    // FunÁ„o que ser· chamada no OnClick() do bot„o na Unity
+    // Fun√ß√£o que ser√° chamada no OnClick() do bot√£o na Unity
     public void OnSkillClicked()
     {
         if (!_isReady) return;
@@ -50,14 +50,14 @@ public class SkillButton : MonoBehaviour
         _button.interactable = false;
         _cooldownOverlay.fillAmount = 1f;
 
-        // 2. Avisa o LevelManager que o prÛximo tiro ser· de fogo!
+        // 2. Avisa o LevelManager que o pr√≥ximo tiro ser√° de fogo!
         LevelManager levelManager = FindFirstObjectByType<LevelManager>();
         if (levelManager != null)
         {
             levelManager.ActivateFireArrow();
         }
 
-        // Toca um sonzinho de ativaÁ„o (se quiser)
+        // Toca um sonzinho de ativa√ß√£o (se quiser)
         // AudioManager.Instance.PlaySFX(AudioManager.Instance.skillActivateClip);
     }
 }

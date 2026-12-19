@@ -61,7 +61,7 @@ public class Ally : MonoBehaviour
             _healthDisplay.UpdateHealth(_currentHp);
         }
 
-        // Pisca em vermelho no SpriteRenderer que est· dentro de Visuals
+        // Pisca em vermelho no SpriteRenderer que est√° dentro de Visuals
         if (_spriteRenderer != null)
         {
             _spriteRenderer.DOComplete();
@@ -86,7 +86,7 @@ public class Ally : MonoBehaviour
             AudioManager.Instance.PlaySFX(AudioManager.Instance.allyDeathClip);
         }
 
-        // DestrÛi o arqueiro (j· que s„o 3 fixos na cena)
+        // Destr√≥i o arqueiro (j√° que s√£o 3 fixos na cena)
         Destroy(gameObject);
     }
 }

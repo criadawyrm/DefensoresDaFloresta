@@ -15,7 +15,7 @@ public class Projectile : MonoBehaviour
 
     private int _originalLayer;
 
-    // NOVA VARI¡VEL: Guarda o dano que veio do Shooter
+    // NOVA VARI√ÅVEL: Guarda o dano que veio do Shooter
     private int _damage;
 
     private void Awake()
@@ -23,7 +23,7 @@ public class Projectile : MonoBehaviour
         _originalLayer = gameObject.layer;
     }
 
-    // --- MUDAN«A: Recebe se o ataque È especial (Flecha de Fogo) ---
+    // --- MUDAN√áA: Recebe se o ataque √© especial (Flecha de Fogo) ---
     public void Init(Vector2 position, Vector2 direction, float speed, IObjectPool<Projectile> pool, int damage, bool isSpecialAttack = false)
     {
         transform.position = position;
@@ -31,7 +31,7 @@ public class Projectile : MonoBehaviour
         _speed = speed;
         _pool = pool;
 
-        // Se for um ataque especial (Flecha de fogo), aplica um bÙnus monstruoso de dano! (Dobro)
+        // Se for um ataque especial (Flecha de fogo), aplica um b√¥nus monstruoso de dano! (Dobro)
         _damage = isSpecialAttack ? damage * 2 : damage;
 
         _hasHit = false;
@@ -40,8 +40,8 @@ public class Projectile : MonoBehaviour
 
         gameObject.SetActive(true);
 
-        // --- A M¡GICA VISUAL ---
-        // Pede para o ProjectileVisuals alterar a aparÍncia baseado no tipo de tiro
+        // --- A M√ÅGICA VISUAL ---
+        // Pede para o ProjectileVisuals alterar a apar√™ncia baseado no tipo de tiro
         if (_visuals != null)
         {
             _visuals.OnSpawn(isSpecialAttack);
@@ -58,7 +58,7 @@ public class Projectile : MonoBehaviour
     {
         if (_hasHit) return;
 
-        // 1. SE O MACHADO BATER NO ESCUDO (E AINDA N√O FOI REFLETIDO)
+        // 1. SE O MACHADO BATER NO ESCUDO (E AINDA N√ÉO FOI REFLETIDO)
         if (!_isReflected && collision.CompareTag("Player"))
         {
             _hasHit = true;
@@ -72,7 +72,7 @@ public class Projectile : MonoBehaviour
             return;
         }
 
-        // 2. COMPORTAMENTO SE J¡ FOI REFLETIDO (Parry)
+        // 2. COMPORTAMENTO SE J√Å FOI REFLETIDO (Parry)
         if (_isReflected)
         {
             if (collision.CompareTag("Enemy"))
@@ -95,7 +95,7 @@ public class Projectile : MonoBehaviour
             {
                 _hasHit = true;
                 if (collision.TryGetComponent(out Tree tree))
-                    tree.TakeDamage(_damage); // Aplica o dano na ·rvore
+                    tree.TakeDamage(_damage); // Aplica o dano na √°rvore
                 ReturnToPool();
             }
             else if (collision.CompareTag("Ally"))

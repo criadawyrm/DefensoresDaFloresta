@@ -3,10 +3,10 @@ using UnityEngine.UI;
 
 public class StoreTabManager : MonoBehaviour
 {
-    [Header("Botıes das Abas")]
+    [Header("Bot√µes das Abas")]
     [SerializeField] private Button[] _tabButtons;
 
-    [Header("PainÈis de Conte˙do")]
+    [Header("Pain√©is de Conte√∫do")]
     [SerializeField] private GameObject[] _tabPanels;
 
     [Header("Cores de Destaque")]
@@ -23,14 +23,14 @@ public class StoreTabManager : MonoBehaviour
     {
         for (int i = 0; i < _tabPanels.Length; i++)
         {
-            // 1. Liga apenas o painel correspondente ao Ìndice
+            // 1. Liga apenas o painel correspondente ao √≠ndice
             bool isActive = (i == tabIndex);
             if (_tabPanels[i] != null)
             {
                 _tabPanels[i].SetActive(isActive);
             }
 
-            // 2. Muda a cor do bot„o para mostrar qual est· selecionado
+            // 2. Muda a cor do bot√£o para mostrar qual est√° selecionado
             if (_tabButtons[i] != null)
             {
                 Image btnImage = _tabButtons[i].GetComponent<Image>();
@@ -39,7 +39,7 @@ public class StoreTabManager : MonoBehaviour
                     btnImage.color = isActive ? _activeColor : _inactiveColor;
                 }
 
-                // Opcional: Se quiser desabilitar o clique da aba que j· est· aberta
+                // Opcional: Se quiser desabilitar o clique da aba que j√° est√° aberta
                 //_tabButtons[i].interactable = !isActive;
             }
         }

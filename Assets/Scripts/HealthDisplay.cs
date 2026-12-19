@@ -5,7 +5,7 @@ using DG.Tweening;
 public class HealthDisplay : MonoBehaviour
 {
     [SerializeField] private TMP_Text _hpText;
-    [SerializeField] private Transform _iconTransform; // Para fazer o coração "pulsar"
+    [SerializeField] private Transform _iconTransform; // Para fazer o coraÃ§Ã£o "pulsar"
 
     public void UpdateHealth(int currentHp)
     {

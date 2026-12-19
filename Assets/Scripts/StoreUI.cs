@@ -5,13 +5,13 @@ using UnityEngine.UI;
 public class StoreUI : MonoBehaviour
 {
 
-    [Header("Painéis")]
+    [Header("PainÃ©is")]
     [SerializeField] private GameObject _storePanel;
 
     [Header("UI de Moedas")]
     [SerializeField] private TMP_Text _totalCoinsText;
 
-    [Header("UI dos Níveis")]
+    [Header("UI dos NÃ­veis")]
     [SerializeField] private TMP_Text _archerHpValueText;
     [SerializeField] private TMP_Text _archerDamageValueText;
     [SerializeField] private TMP_Text _arrowSpeedValueText;
@@ -19,7 +19,7 @@ public class StoreUI : MonoBehaviour
     [SerializeField] private TMP_Text _axeSpeedValueText;
     [SerializeField] private TMP_Text _lumberjackSpeedValueText;
 
-    [Header("UI dos Preços")]
+    [Header("UI dos PreÃ§os")]
     [SerializeField] private TMP_Text _archerHpPriceText;
     [SerializeField] private TMP_Text _archerDamagePriceText;
     [SerializeField] private TMP_Text _arrowSpeedPriceText;
@@ -27,7 +27,7 @@ public class StoreUI : MonoBehaviour
     [SerializeField] private TMP_Text _axeSpeedPriceText;
     [SerializeField] private TMP_Text _lumberjackSpeedPriceText;
 
-    [Header("Botões de Compra")]
+    [Header("BotÃµes de Compra")]
     [SerializeField] private Button _btnArcherHp;
     [SerializeField] private Button _btnArcherDamage;
     [SerializeField] private Button _btnArrowSpeed;
@@ -68,7 +68,7 @@ public class StoreUI : MonoBehaviour
         string lvText = LocalizationManager.Get("level_prefix");
         string priceText = LocalizationManager.Get("price_prefix");
 
-        // 3. Atualiza os textos de nível e preço usando as chaves traduzidas
+        // 3. Atualiza os textos de nÃ­vel e preÃ§o usando as chaves traduzidas
         _archerHpValueText.text = $"{LocalizationManager.Get("up_archer_hp")}\n{lvText}{UpgradeManager.Instance.GetArcherMaxHp()}";
         _archerHpPriceText.text = UpgradeManager.Instance.GetUpgradeCostArcherHp(UpgradeManager.Instance.ArcherHpLevel).ToString();
         _btnArcherHp.interactable = totalCoins >= UpgradeManager.Instance.GetUpgradeCostArcherHp(UpgradeManager.Instance.ArcherHpLevel);
@@ -99,7 +99,7 @@ public class StoreUI : MonoBehaviour
     }
     public void ResetGameData()
     {
-        // 1. Pede para o Singleton apagar o disco E limpar a própria memória
+        // 1. Pede para o Singleton apagar o disco E limpar a prÃ³pria memÃ³ria
         //if (UpgradeManager.Instance != null)
         //{
         //    UpgradeManager.Instance.ResetData();

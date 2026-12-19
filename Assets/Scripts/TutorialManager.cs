@@ -14,7 +14,7 @@ public class TutorialManager : MonoBehaviour
     [SerializeField] private Sprite _dialogSpritesArqueiro;
     [SerializeField] private GameObject _nextButton;
 
-    [Header("Dependências")]
+    [Header("DependÃªncias")]
     [SerializeField] private LevelManager _levelManager;
 
     private int _tutorialStep = 0;
@@ -95,7 +95,7 @@ public class TutorialManager : MonoBehaviour
                 break;
 
             case 4:
-                // Passo 4: DESTRAVA, MAS SÓ DEIXA IR PARA A ESQUERDA (Trilha 0)
+                // Passo 4: DESTRAVA, MAS SÃ“ DEIXA IR PARA A ESQUERDA (Trilha 0)
                 _dialogImage.sprite = _dialogSpritesPaje;
                 _dialogText.text = LocalizationManager.Get($"tutorial_conversation{_tutorialStep}");
                 _nextButton.SetActive(false);
@@ -108,7 +108,7 @@ public class TutorialManager : MonoBehaviour
                 break;
 
             case 5:
-                // Passo 5: SÓ DEIXA IR PARA O CENTRO (Trilha 1)
+                // Passo 5: SÃ“ DEIXA IR PARA O CENTRO (Trilha 1)
                 _dialogImage.sprite = _dialogSpritesPaje;
                 _dialogText.text = LocalizationManager.Get($"tutorial_conversation{_tutorialStep}");
                 if (ShieldController.Instance != null)
@@ -116,7 +116,7 @@ public class TutorialManager : MonoBehaviour
                 break;
 
             case 6:
-                // Passo 6: SÓ DEIXA IR PARA A DIREITA (Trilha 2)
+                // Passo 6: SÃ“ DEIXA IR PARA A DIREITA (Trilha 2)
                 _dialogImage.sprite = _dialogSpritesPaje;
                 _dialogText.text = LocalizationManager.Get($"tutorial_conversation{_tutorialStep}");
                 if (ShieldController.Instance != null)

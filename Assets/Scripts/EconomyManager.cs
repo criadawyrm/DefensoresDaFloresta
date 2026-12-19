@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class EconomyManager : MonoBehaviour
 {
-    [Header("Configurações")]
+    [Header("ConfiguraÃ§Ãµes")]
     [SerializeField] private int _startingCoins = 0; // Dinheiro para a primeira onda
 
     public int CurrentCoins { get; private set; }
@@ -15,7 +15,7 @@ public class EconomyManager : MonoBehaviour
     {
         CurrentCoins = _startingCoins;
 
-        // Dispara o evento no início para a tela já mostrar os 100
+        // Dispara o evento no inÃ­cio para a tela jÃ¡ mostrar os 100
         OnCoinsChanged?.Invoke(CurrentCoins);
     }
     public void AddCoins(int amount)
@@ -24,7 +24,7 @@ public class EconomyManager : MonoBehaviour
         OnCoinsChanged?.Invoke(CurrentCoins);
     }
 
-    // NOVO: Chamaremos isso no Game Over ou na Tela de Vitória
+    // NOVO: Chamaremos isso no Game Over ou na Tela de VitÃ³ria
     public void SaveCoinsToBank()
     {
         SaveManager.Instance.dados.moedas += CurrentCoins;

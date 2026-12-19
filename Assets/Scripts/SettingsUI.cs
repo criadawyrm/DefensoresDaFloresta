@@ -17,8 +17,8 @@ public class SettingsUI : MonoBehaviour
     [SerializeField] private TMP_Text _restartButtonText;
     [SerializeField] private TMP_Text _menuButtonText;
 
-    [Header("Botões de Batalha (Opcional)")]
-    [Tooltip("Coloque aqui o objeto pai que segura os botões 'Reiniciar' e 'Desistir'")]
+    [Header("BotÃµes de Batalha (Opcional)")]
+    [Tooltip("Coloque aqui o objeto pai que segura os botÃµes 'Reiniciar' e 'Desistir'")]
     [SerializeField] private GameObject _battleButtonsContainer;
 
     [Header("Idioma")]
@@ -27,13 +27,13 @@ public class SettingsUI : MonoBehaviour
     // O nome exato da sua cena de menu
     private string _menuSceneName = "MenuScene";
 
-    // O OnEnable roda toda vez que o painel é ativado (quando o jogador clica para abrir)
+    // O OnEnable roda toda vez que o painel Ã© ativado (quando o jogador clica para abrir)
     private void OnEnable()
     {
         // 1. Congela o jogo se estivermos na batalha
         Time.timeScale = 0f;
 
-        // 2. Atualiza a posição das barrinhas para o valor salvo
+        // 2. Atualiza a posiÃ§Ã£o das barrinhas para o valor salvo
         if (_musicSlider != null)
             _musicSlider.value = SaveManager.Instance.dados.volumeMusic;
 
@@ -52,7 +52,7 @@ public class SettingsUI : MonoBehaviour
         if (_menuButtonText != null)
             _menuButtonText.text = LocalizationManager.Get("settings_give_up_btn");
 
-        // 3. Verifica em qual cena estamos. Se for Menu, esconde os botões de Reiniciar/Desistir
+        // 3. Verifica em qual cena estamos. Se for Menu, esconde os botÃµes de Reiniciar/Desistir
         if (_battleButtonsContainer != null)
         {
             bool isBattle = SceneManager.GetActiveScene().name != _menuSceneName;
@@ -63,7 +63,7 @@ public class SettingsUI : MonoBehaviour
         {
             string savedLang = SaveManager.Instance.dados.GameLanguage;
 
-            // Se for Português, mostra a opção 0. Se for Inglês, mostra a opção 1.
+            // Se for PortuguÃªs, mostra a opÃ§Ã£o 0. Se for InglÃªs, mostra a opÃ§Ã£o 1.
             if (savedLang == "pt-BR")
                 _languageDropdown.value = 0;
             else if (savedLang == "en-US")
@@ -85,7 +85,7 @@ public class SettingsUI : MonoBehaviour
             AudioManager.Instance.SetSFXVolume(volume);
     }
 
-    // --- CONTROLES DE FLUXO (BOTÕES) ---
+    // --- CONTROLES DE FLUXO (BOTÃ•ES) ---
 
     public void ClosePanel()
     {

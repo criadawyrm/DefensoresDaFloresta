@@ -6,14 +6,14 @@ public class Tree : MonoBehaviour
     [SerializeField] private int _maxHp;
     private int _currentHp;
 
-    // Evento que envia a Vida Atual e a Vida M·xima
+    // Evento que envia a Vida Atual e a Vida M√°xima
     public event Action<int, int> OnHealthChanged;
     public event Action OnTreeDestroyed;
-    public event Action OnDied; // AQUI EST¡ O EVENTO FALTANDO!
+    public event Action OnDied; // AQUI EST√Å O EVENTO FALTANDO!
 
     private void Start()
     {
-        // Se o UpgradeManager existir, puxamos a vida dele. Se n„o (testes), usamos um valor padr„o.
+        // Se o UpgradeManager existir, puxamos a vida dele. Se n√£o (testes), usamos um valor padr√£o.
         if (UpgradeManager.Instance != null)
         {
             _maxHp = UpgradeManager.Instance.GetTreeMaxHp();
@@ -23,7 +23,7 @@ public class Tree : MonoBehaviour
             _maxHp = 10; // Valor fallback
         }
 
-        // A LINHA QUE FALTAVA: Preenche a vida atual com o valor m·ximo!
+        // A LINHA QUE FALTAVA: Preenche a vida atual com o valor m√°ximo!
         _currentHp = _maxHp;
 
         // Dispara o evento no Start para a UI se configurar
@@ -39,11 +39,11 @@ public class Tree : MonoBehaviour
         // Avisa a HUD que tomamos dano!
         OnHealthChanged?.Invoke(_currentHp, _maxHp);
 
-        // Tremor forte quando a ¡rvore sofre dano!
+        // Tremor forte quando a √Årvore sofre dano!
         if (CameraShakeManager.Instance != null)
             CameraShakeManager.Instance.TreeDamageShake();
 
-        // NOVA LINHA: Toca o som de impacto na pedra/madeira da ·rvore!
+        // NOVA LINHA: Toca o som de impacto na pedra/madeira da √°rvore!
         if (AudioManager.Instance != null)
             AudioManager.Instance.PlaySFX(AudioManager.Instance.treeHitClip);
 
@@ -58,7 +58,7 @@ public class Tree : MonoBehaviour
         // 1. Avisa o HUDManager para exibir a tela de Game Over
         OnDied?.Invoke();
 
-        // 2. (Opcional) Desativa o objeto da ·rvore ou toca uma animaÁ„o de poeira
+        // 2. (Opcional) Desativa o objeto da √°rvore ou toca uma anima√ß√£o de poeira
         // gameObject.SetActive(false); 
     }
 }

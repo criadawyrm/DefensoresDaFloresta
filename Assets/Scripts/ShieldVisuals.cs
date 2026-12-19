@@ -7,11 +7,11 @@ public class ShieldVisuals : MonoBehaviour
     [SerializeField] private Transform _visualsRoot;
 
     [Header("Sprite")]
-    [SerializeField] private SpriteRenderer _mainSpriteRenderer; // Referência direta ao Sprite do Soldado/Escudo
+    [SerializeField] private SpriteRenderer _mainSpriteRenderer; // ReferÃªncia direta ao Sprite do Soldado/Escudo
 
     [Header("Juice Settings")]
     [SerializeField] private float _tiltMultiplier = -2f;
-    [SerializeField] private float _maxTiltAngle = 25f; // Reduzi um pouco, já que o corpo todo vai inclinar
+    [SerializeField] private float _maxTiltAngle = 25f; // Reduzi um pouco, jÃ¡ que o corpo todo vai inclinar
     [SerializeField] private float _tiltLerpSpeed = 15f;
 
     private float _currentTiltAngle;
@@ -36,7 +36,7 @@ public class ShieldVisuals : MonoBehaviour
         // Squash & Stretch focado no impacto de cima para baixo
         _visualsRoot.DOPunchScale(new Vector3(0.25f, -0.25f, 0f), 0.2f, vibrato: 6, elasticity: 1f);
 
-        // Color Flash Branco (Hit Stop visual). Evitamos o vermelho aqui para não confundir com o exército aliado
+        // Color Flash Branco (Hit Stop visual). Evitamos o vermelho aqui para nÃ£o confundir com o exÃ©rcito aliado
         if (_mainSpriteRenderer != null)
         {
             _mainSpriteRenderer.DOComplete();

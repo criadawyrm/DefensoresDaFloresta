@@ -1,5 +1,5 @@
 using DG.Tweening;
-using System; // Necess·rio para os Events (Action)
+using System; // Necess√°rio para os Events (Action)
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Xml;
@@ -30,7 +30,7 @@ public class LevelManager : MonoBehaviour
     [Header("Wave Tactics")]
     [SerializeField] private int _totalEnemiesPerWave = 18;
     [SerializeField] private float _initialRestDuration = 3f; // Tempo antes da Onda 1
-    [SerializeField] private float _restDuration = 5f;        // Respiro entre as prÛximas ondas
+    [SerializeField] private float _restDuration = 5f;        // Respiro entre as pr√≥ximas ondas
     [SerializeField] private float _batchTimeLimit = 15f;
 
     [Header("Combat Timers")]
@@ -86,7 +86,7 @@ public class LevelManager : MonoBehaviour
         if (_tree != null)
             _criticalYThreshold = _tree.transform.position.y + 1f;
 
-        // Verifica se o tutorial j· foi feito
+        // Verifica se o tutorial j√° foi feito
         if (SaveManager.Instance.dados.TutorialCompleted == 0)
         {
             _waveText2.enabled = false;
@@ -99,12 +99,12 @@ public class LevelManager : MonoBehaviour
         }
         else
         {
-            // Fluxo normal de quem j· sabe jogar
+            // Fluxo normal de quem j√° sabe jogar
             StartRestPeriod(_initialRestDuration);
         }
     }
 
-    // MÈtodo que o TutorialManager chama para liberar o jogo
+    // M√©todo que o TutorialManager chama para liberar o jogo
     public void FinishTutorialAndStartGame()
     {
         StartRestPeriod(_initialRestDuration);
@@ -112,12 +112,12 @@ public class LevelManager : MonoBehaviour
 
     private void Update()
     {
-        // Tutorial e GameOver n„o rodam o timer/combate da onda
+        // Tutorial e GameOver n√£o rodam o timer/combate da onda
         if (CurrentState == GameState.GameOver || CurrentState == GameState.Tutorial) return;
 
         HandleTimers();
 
-        // SÛ atiram se o jogo estiver rodando (n„o no respiro)
+        // S√≥ atiram se o jogo estiver rodando (n√£o no respiro)
         if (CurrentState == GameState.Fighting)
         {
             HandleShooting();
@@ -126,7 +126,7 @@ public class LevelManager : MonoBehaviour
 
     private void SaveHighestWave()
     {
-        // LÍ o recorde atual (se n„o existir, o padr„o È 1)
+        // L√™ o recorde atual (se n√£o existir, o padr√£o √© 1)
         
         int savedMaxWave = SaveManager.Instance.dados.MaxWave;
 
@@ -142,7 +142,7 @@ public class LevelManager : MonoBehaviour
     {
         _stateTimer -= Time.deltaTime;
 
-        // O relÛgio atualiza na tela o tempo todo, em qualquer estado ativo
+        // O rel√≥gio atualiza na tela o tempo todo, em qualquer estado ativo
         OnTimerUpdated?.Invoke(_stateTimer);
 
         if (CurrentState == GameState.Resting)
@@ -163,7 +163,7 @@ public class LevelManager : MonoBehaviour
 
                 if (_spawnedThisWave < _totalEnemiesPerWave)
                 {
-                    LogDebug($"Spawn prÛximo lote ó spawnados: {_spawnedThisWave}/{_totalEnemiesPerWave}");
+                    LogDebug($"Spawn pr√≥ximo lote ‚Äî spawnados: {_spawnedThisWave}/{_totalEnemiesPerWave}");
                     SpawnNextBatch();
                 }
                 _stateTimer = _batchTimeLimit;
@@ -185,12 +185,12 @@ public class LevelManager : MonoBehaviour
             if (_spawnedThisWave < _totalEnemiesPerWave)
             {
                 // RECOMPENSA: matou todos antes do tempo acabar!
-                // Manda o prÛximo lote imediatamente para manter o ritmo frenÈtico.
+                // Manda o pr√≥ximo lote imediatamente para manter o ritmo fren√©tico.
                 SpawnNextBatch();
             }
             else
             {
-                // J· nasceram todos e todos morreram. Fim da onda!
+                // J√° nasceram todos e todos morreram. Fim da onda!
          
                 _HUDManager.OndaFinalizada();
 
@@ -217,7 +217,7 @@ public class LevelManager : MonoBehaviour
         {
             for (int col = 0; col < 3; col++)
             {
-                // Se j· spawnou os _totalEnemiesPerWave, para de spawnar
+                // Se j√° spawnou os _totalEnemiesPerWave, para de spawnar
                 if (_spawnedThisWave >= _totalEnemiesPerWave) return;
 
                 Enemy enemy = _enemyPool.Get();
@@ -227,7 +227,7 @@ public class LevelManager : MonoBehaviour
 
                 enemy.transform.position = new Vector2(posX, posY);
 
-                // Manda a onda atual para o minotauro saber o qu„o forte deve ficar
+                // Manda a onda atual para o minotauro saber o qu√£o forte deve ficar
                 enemy.Spawn(_waveCount);
 
                 _activeEnemies.Add(enemy);
@@ -243,7 +243,7 @@ public class LevelManager : MonoBehaviour
             _economyManager.AddCoins(deadEnemy.CoinReward);
         }
 
-        // Cancela a animaÁ„o se ele for abatido enquanto pula
+        // Cancela a anima√ß√£o se ele for abatido enquanto pula
         deadEnemy.transform.DOKill();
 
         RemoveActiveEnemy(deadEnemy);
@@ -289,19 +289,19 @@ public class LevelManager : MonoBehaviour
             {
                 if (_tree != null) _tree.TakeDamage(1);
 
-                // Cancela qualquer animaÁ„o rodando neste inimigo
+                // Cancela qualquer anima√ß√£o rodando neste inimigo
                 enemy.transform.DOKill();
 
                 RemoveActiveEnemyAt(i);
                 _enemyPool.Release(enemy);
 
-                // ATEN«√O: isso pode mudar CurrentState (fim de onda) ó ver
-                // coment·rio em HandleTimers() sobre o motivo do guard-clause l·.
+                // ATEN√á√ÉO: isso pode mudar CurrentState (fim de onda) ‚Äî ver
+                // coment√°rio em HandleTimers() sobre o motivo do guard-clause l√°.
                 CheckWaveProgress();
             }
             else
             {
-                // SÛ inicia o Tween se ele n„o for removido no bloco acima
+                // S√≥ inicia o Tween se ele n√£o for removido no bloco acima
                 enemy.transform.DOMoveY(newY, 0.5f)
                      .SetEase(Ease.OutBounce)
                      .SetLink(enemy.gameObject);
@@ -309,7 +309,7 @@ public class LevelManager : MonoBehaviour
         }
     }
 
-    // RemoÁ„o O(1): troca pelo ˙ltimo elemento em vez de fazer shift da lista
+    // Remo√ß√£o O(1): troca pelo √∫ltimo elemento em vez de fazer shift da lista
     // inteira (evita custo O(n) do List<T>.Remove ao escalar o tamanho da onda).
     private void RemoveActiveEnemy(Enemy enemy)
     {
@@ -337,7 +337,7 @@ public class LevelManager : MonoBehaviour
             }
         }
 
-        // Inimigos atiram aleatoriamente (gera a press„o)
+        // Inimigos atiram aleatoriamente (gera a press√£o)
         _enemyTimer += Time.deltaTime;
 
         // A cada onda, o tempo entre os tiros cai 0.02s.
@@ -350,10 +350,10 @@ public class LevelManager : MonoBehaviour
         {
             _enemyTimer = 0f;
 
-            // Escolhe um minotauro vivo aleatÛrio
+            // Escolhe um minotauro vivo aleat√≥rio
             int randomIndex = UnityEngine.Random.Range(0, _activeEnemies.Count);
 
-            // TODO(perf): trocar por uma referÍncia cacheada (ex. enemy.Shooter)
+            // TODO(perf): trocar por uma refer√™ncia cacheada (ex. enemy.Shooter)
             // preenchida no Awake do Enemy, evitando o TryGetComponent a cada tiro.
             if (_activeEnemies[randomIndex].TryGetComponent(out Shooter shooter))
             {
@@ -364,7 +364,7 @@ public class LevelManager : MonoBehaviour
 
     public void ActivateFireArrow()
     {
-        // Percorre todos os arqueiros aliados e diz a eles que o prÛximo tiro ser· de fogo
+        // Percorre todos os arqueiros aliados e diz a eles que o pr√≥ximo tiro ser√° de fogo
         foreach (var archer in _allyArchers)
         {
             if (archer != null)
@@ -387,7 +387,7 @@ public class LevelManager : MonoBehaviour
             _economyManager.SaveCoinsToBank();
         }
 
-        // Salva a progress„o do jogador no ranking
+        // Salva a progress√£o do jogador no ranking
         SaveHighestWave();
     }
 
@@ -405,7 +405,7 @@ public class LevelManager : MonoBehaviour
     {
         if (_tree != null)
         {
-            // Inscreve o LevelManager para escutar a morte da ·rvore
+            // Inscreve o LevelManager para escutar a morte da √°rvore
             _tree.OnTreeDestroyed += StopGame;
         }
     }
@@ -419,10 +419,10 @@ public class LevelManager : MonoBehaviour
         }
     }
 
-    // Wrapper condicional: o mÈtodo inteiro (incluindo a avaliaÁ„o da string
-    // interpolada do chamador) È removido do build em release, j· que
+    // Wrapper condicional: o m√©todo inteiro (incluindo a avalia√ß√£o da string
+    // interpolada do chamador) √© removido do build em release, j√° que
     // [Conditional("UNITY_EDITOR")] faz o compilador eliminar as CHAMADAS
-    // a este mÈtodo fora do Editor ó zero alocaÁ„o de string em produÁ„o.
+    // a este m√©todo fora do Editor ‚Äî zero aloca√ß√£o de string em produ√ß√£o.
     [Conditional("UNITY_EDITOR")]
     private static void LogDebug(string message)
     {

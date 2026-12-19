@@ -5,27 +5,27 @@ using UnityEngine.Pool;
 
 public class DamagePopup : MonoBehaviour
 {
-    [SerializeField] private TextMeshPro _textMesh; // AtenÁ„o: … o TextMeshPro normal, n„o o de UI!
+    [SerializeField] private TextMeshPro _textMesh; // Aten√ß√£o: √â o TextMeshPro normal, n√£o o de UI!
     private IObjectPool<DamagePopup> _pool;
 
     public void Setup(int damageAmount, Vector3 spawnPosition, IObjectPool<DamagePopup> pool, bool isCritical = false)
     {
         _pool = pool;
 
-        // JEITO MAIS SEGURO: O prÛprio TextMeshPro gerencia a camada dele para ficar na frente!
+        // JEITO MAIS SEGURO: O pr√≥prio TextMeshPro gerencia a camada dele para ficar na frente!
         _textMesh.sortingOrder = 100;
 
-        // CORRE«√O DO Z: Colocamos -2f no final para puxar o texto em direÁ„o ‡ c‚mera
+        // CORRE√á√ÉO DO Z: Colocamos -2f no final para puxar o texto em dire√ß√£o √† c√¢mera
         Vector3 randomOffset = new Vector3(Random.Range(-0.3f, 0.3f), Random.Range(-0.3f, 0.3f), -2f);
         transform.position = spawnPosition + randomOffset;
 
         // Define o texto com o valor do dano
         _textMesh.text = damageAmount.ToString();
 
-        // Reseta a cor e a transparÍncia (alfa) caso tenha vindo do pool apagado
+        // Reseta a cor e a transpar√™ncia (alfa) caso tenha vindo do pool apagado
         _textMesh.alpha = 1f;
 
-        // BÙnus: Se o dano for 2 ou mais (Parry), a cor fica Amarela e o n˙mero maior!
+        // B√¥nus: Se o dano for 2 ou mais (Parry), a cor fica Amarela e o n√∫mero maior!
         if (isCritical)
         {
             _textMesh.color = Color.yellow;
@@ -54,7 +54,7 @@ public class DamagePopup : MonoBehaviour
 
     private void OnDestroy()
     {
-        // SeguranÁa padr„o do DOTween para evitar erros se a cena fechar no meio da animaÁ„o
+        // Seguran√ßa padr√£o do DOTween para evitar erros se a cena fechar no meio da anima√ß√£o
         transform.DOKill();
         _textMesh.DOKill();
     }

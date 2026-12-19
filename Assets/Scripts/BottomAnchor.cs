@@ -1,21 +1,21 @@
 using UnityEngine;
 
-// Essa tag m·gica faz o script rodar o tempo todo, mesmo sem dar o Play!
+// Essa tag m√°gica faz o script rodar o tempo todo, mesmo sem dar o Play!
 [ExecuteAlways]
 public class BottomAnchor : MonoBehaviour
 {
-    [Tooltip("Ajuste fino para cima ou para baixo. 0 fica colado no limite da c‚mera.")]
+    [Tooltip("Ajuste fino para cima ou para baixo. 0 fica colado no limite da c√¢mera.")]
     [SerializeField] private float _offsetY = 1.5f;
 
-    // Trocamos o Awake pelo Update para ele ler a sua mudanÁa na mesma hora
+    // Trocamos o Awake pelo Update para ele ler a sua mudan√ßa na mesma hora
     private void Update()
     {
         if (Camera.main == null) return;
 
-        // 1. Descobre a posiÁ„o Y exata do rodapÈ da tela do celular
+        // 1. Descobre a posi√ß√£o Y exata do rodap√© da tela do celular
         float bottomEdge = Camera.main.transform.position.y - Camera.main.orthographicSize;
 
-        // 2. Move a ¡rvore para esse rodapÈ + o offset
+        // 2. Move a √Årvore para esse rodap√© + o offset
         transform.position = new Vector3(transform.position.x, bottomEdge + _offsetY, transform.position.z);
     }
 }

@@ -1,11 +1,11 @@
 using UnityEngine;
 using TMPro;
 
-// Força a Unity a garantir que o objeto tenha um TextMeshPro
+// ForÃ§a a Unity a garantir que o objeto tenha um TextMeshPro
 [RequireComponent(typeof(TextMeshProUGUI))]
 public class LocalizedText : MonoBehaviour
 {
-    [Tooltip("A chave de tradução (ex: 'btn_play', 'title_store')")]
+    [Tooltip("A chave de traduÃ§Ã£o (ex: 'btn_play', 'title_store')")]
     [SerializeField] private string _localizationKey;
 
     private TextMeshProUGUI _textComponent;
@@ -20,13 +20,13 @@ public class LocalizedText : MonoBehaviour
         // Atualiza o texto assim que o objeto liga
         UpdateText();
 
-        // Inscreve no alarme de mudança de idioma
+        // Inscreve no alarme de mudanÃ§a de idioma
         LocalizationManager.OnLanguageChanged += UpdateText;
     }
 
     private void OnDisable()
     {
-        // Se desinscreve do alarme quando desliga (para evitar vazamento de memória)
+        // Se desinscreve do alarme quando desliga (para evitar vazamento de memÃ³ria)
         LocalizationManager.OnLanguageChanged -= UpdateText;
     }
 

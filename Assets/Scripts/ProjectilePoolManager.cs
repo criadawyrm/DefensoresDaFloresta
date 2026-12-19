@@ -26,13 +26,13 @@ public class ProjectilePoolManager : MonoBehaviour
         }
         Instance = this;
 
-        // Inicialização limpa usando lambdas para o ciclo de vida do objeto
+        // InicializaÃ§Ã£o limpa usando lambdas para o ciclo de vida do objeto
         AxePool = new ObjectPool<Projectile>(
             createFunc: () => Instantiate(_axePrefab, transform),
             actionOnGet: proj => proj.gameObject.SetActive(true),
             actionOnRelease: proj => proj.gameObject.SetActive(false),
             actionOnDestroy: proj => Destroy(proj.gameObject),
-            collectionCheck: false, // Desligado em produção para poupar CPU
+            collectionCheck: false, // Desligado em produÃ§Ã£o para poupar CPU
             defaultCapacity: _defaultCapacity,
             maxSize: _maxSize);
 

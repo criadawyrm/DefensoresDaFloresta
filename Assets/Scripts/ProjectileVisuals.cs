@@ -3,7 +3,7 @@ using DG.Tweening;
 
 public class ProjectileVisuals : MonoBehaviour
 {
-    [Header("AnimaÁ„o")]
+    [Header("Anima√ß√£o")]
     [SerializeField] private Transform _visualsRoot;
     [SerializeField] private bool _spinContinuously;
 
@@ -16,14 +16,14 @@ public class ProjectileVisuals : MonoBehaviour
     private Vector3 _baseScale;
     private Quaternion _baseRotation;
 
-    // Guarda o sprite original caso seja o machado do inimigo e n„o tenha sprite normal configurado
+    // Guarda o sprite original caso seja o machado do inimigo e n√£o tenha sprite normal configurado
     private Sprite _fallbackSprite;
 
     private void Awake()
     {
         if (_visualsRoot != null)
         {
-            // Salva a escala e rotaÁ„o exatas que vocÍ configurou l· no Inspector do Prefab
+            // Salva a escala e rota√ß√£o exatas que voc√™ configurou l√° no Inspector do Prefab
             _baseScale = _visualsRoot.localScale;
             _baseRotation = _visualsRoot.localRotation;
         }
@@ -34,19 +34,19 @@ public class ProjectileVisuals : MonoBehaviour
         }
     }
 
-    // MUDAN«A: Agora recebe o aviso se È um ataque especial!
+    // MUDAN√áA: Agora recebe o aviso se √© um ataque especial!
     public void OnSpawn(bool isSpecialAttack = false)
     {
         if (_visualsRoot == null) return;
 
-        // Limpa animaÁıes antigas
+        // Limpa anima√ß√µes antigas
         _visualsRoot.DOComplete();
 
         // Reseta usando os SEUS valores do Inspector
         _visualsRoot.localScale = _baseScale;
         _visualsRoot.localRotation = _baseRotation;
 
-        // --- M¡GICA DA TROCA DE SPRITE ---
+        // --- M√ÅGICA DA TROCA DE SPRITE ---
         if (_spriteRenderer != null)
         {
             if (isSpecialAttack && _fireSprite != null)
@@ -59,7 +59,7 @@ public class ProjectileVisuals : MonoBehaviour
             }
             else
             {
-                _spriteRenderer.sprite = _fallbackSprite; // PrevenÁ„o para o machado do inimigo
+                _spriteRenderer.sprite = _fallbackSprite; // Preven√ß√£o para o machado do inimigo
             }
         }
         // ---------------------------------
@@ -75,7 +75,7 @@ public class ProjectileVisuals : MonoBehaviour
 
     public void OnDespawn()
     {
-        // Mata a animaÁ„o atual para n„o rodar em background enquanto o objeto dorme no pool
+        // Mata a anima√ß√£o atual para n√£o rodar em background enquanto o objeto dorme no pool
         _spinTween?.Kill();
         _visualsRoot.DOComplete();
     }

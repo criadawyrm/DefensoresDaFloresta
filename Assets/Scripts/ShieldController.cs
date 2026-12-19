@@ -5,7 +5,7 @@ using UnityEngine.EventSystems;
 [RequireComponent(typeof(Rigidbody2D))]
 public class ShieldController : MonoBehaviour
 {
-    // NOVO: Torna o escudo acessÌvel de qualquer lugar sem precisar arrastar no Inspector!
+    // NOVO: Torna o escudo acess√≠vel de qualquer lugar sem precisar arrastar no Inspector!
     public static ShieldController Instance { get; private set; }
 
     [Header("Dependencies")]
@@ -32,7 +32,7 @@ public class ShieldController : MonoBehaviour
         _targetX = _lanePositionsX[_currentLaneIndex];
         _rb.position = new Vector2(_targetX, _rb.position.y);
 
-        // SUPER TRAVA: Se o tutorial n„o foi feito, ele j· nasce blindado!
+        // SUPER TRAVA: Se o tutorial n√£o foi feito, ele j√° nasce blindado!
         if (SaveManager.Instance.dados.TutorialCompleted == 0)
         {
             IsLocked = true;
@@ -57,7 +57,7 @@ public class ShieldController : MonoBehaviour
 
     private void HandleInput()
     {
-        if (IsLocked) return; // Se estiver trancado, o cÛdigo morre aqui.
+        if (IsLocked) return; // Se estiver trancado, o c√≥digo morre aqui.
 
         bool tapLeft = false;
         bool tapRight = false;

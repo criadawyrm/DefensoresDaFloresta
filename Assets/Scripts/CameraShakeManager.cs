@@ -11,18 +11,18 @@ public class CameraShakeManager : MonoBehaviour
     private void Awake()
     {
         Instance = this;
-        // Salva a posiÁ„o original da c‚mera (geralmente x:0, y:0, z:-10)
+        // Salva a posi√ß√£o original da c√¢mera (geralmente x:0, y:0, z:-10)
         _originalPos = transform.position;
     }
 
     public void Shake(float duration, float strength)
     {
-        // SeguranÁa: Se j· estiver tremendo, cancela o tremor antigo e volta para o centro
-        // Isso impede que a c‚mera v· "andando" para fora da tela se tomar muitos danos seguidos!
+        // Seguran√ßa: Se j√° estiver tremendo, cancela o tremor antigo e volta para o centro
+        // Isso impede que a c√¢mera v√° "andando" para fora da tela se tomar muitos danos seguidos!
         _shakeTween?.Kill();
         transform.position = _originalPos;
 
-        // A m·gica do DOTween: DuraÁ„o, ForÁa, VibraÁ„o e Aleatoriedade
+        // A m√°gica do DOTween: Dura√ß√£o, For√ßa, Vibra√ß√£o e Aleatoriedade
         _shakeTween = transform.DOShakePosition(duration, strength, vibrato: 10, randomness: 90)
             .OnComplete(() => transform.position = _originalPos);
     }
@@ -31,13 +31,13 @@ public class CameraShakeManager : MonoBehaviour
 
     public void TreeDamageShake()
     {
-        // Tremor mais forte e demorado (0.3 segundos, forÁa 0.4)
+        // Tremor mais forte e demorado (0.3 segundos, for√ßa 0.4)
         Shake(0.3f, 0.4f);
     }
 
     public void ParryShake()
     {
-        // Tremor r·pido e seco, d· a sensaÁ„o de "impacto met·lico"
+        // Tremor r√°pido e seco, d√° a sensa√ß√£o de "impacto met√°lico"
         Shake(0.15f, 0.2f);
     }
 }

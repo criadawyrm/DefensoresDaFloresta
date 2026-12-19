@@ -5,7 +5,7 @@ public class UpgradeManager : MonoBehaviour
 {
     public static UpgradeManager Instance { get; private set; }
 
-    [Header("Configuração de Custos Iniciais")]
+    [Header("ConfiguraÃ§Ã£o de Custos Iniciais")]
     [SerializeField] private int _costBaseArcherHp = 25;
     [SerializeField] private float _costMultiplierArcherHp = 1.5f;
     [SerializeField] private int _costBaseArcherDamage = 50;
@@ -19,7 +19,7 @@ public class UpgradeManager : MonoBehaviour
     [SerializeField] private int _costBaseLumberjackSpeed = 20;
     [SerializeField] private float _costMultiplierLumberjackSpeed = 1.4f;
 
-    // Propriedades para acessar os níveis atuais de fora
+    // Propriedades para acessar os nÃ­veis atuais de fora
     public int ArcherHpLevel { get; private set; }
     public int ArcherDamageLevel { get; private set; }
     public int ArrowSpeedLevel { get; private set; }
@@ -34,7 +34,7 @@ public class UpgradeManager : MonoBehaviour
         if (Instance == null)
         {
             Instance = this;
-            DontDestroyOnLoad(gameObject); // Mantém vivo entre as cenas
+            DontDestroyOnLoad(gameObject); // MantÃ©m vivo entre as cenas
             
             if (SaveManager.Instance != null)
             {
@@ -58,7 +58,7 @@ public class UpgradeManager : MonoBehaviour
         LumberjackSpeedLevel = SaveManager.Instance.dados.Down_LumberjackSpeed;
     }
 
-    // Calcula o preço com base no nível atual (ex: nível 1 custa 50, nível 2 custa 75...)
+    // Calcula o preÃ§o com base no nÃ­vel atual (ex: nÃ­vel 1 custa 50, nÃ­vel 2 custa 75...)
     public int GetUpgradeCostArcherHp(int currentLevel)
     {
         return Mathf.RoundToInt(_costBaseArcherHp * Mathf.Pow(_costMultiplierArcherHp, currentLevel - 1));
@@ -107,7 +107,7 @@ public class UpgradeManager : MonoBehaviour
             SaveManager.Instance.dados.moedas = totalCoins;
             SaveManager.Instance.SalvarJogo();
 
-            // Aumenta o nível do upgrade escolhido e salva
+            // Aumenta o nÃ­vel do upgrade escolhido e salva
             switch (upgradeType)
             {
                 case "ArcherHp": ArcherHpLevel++; SaveManager.Instance.dados.Up_ArcherHp = ArcherHpLevel; break;
@@ -126,25 +126,25 @@ public class UpgradeManager : MonoBehaviour
             Debug.Log("Moedas insuficientes!");
         }
     }
-    // Ex: Começa com 10 de vida, ganha +5 por nível
+    // Ex: ComeÃ§a com 10 de vida, ganha +5 por nÃ­vel
     public int GetTreeMaxHp()
     {
         return 3 + ((TreeHpLevel - 1) * 2);
     }
 
-    // Ex: Começa com 5 de vida, ganha +2 por nível (caso seus arqueiros tomem dano)
+    // Ex: ComeÃ§a com 5 de vida, ganha +2 por nÃ­vel (caso seus arqueiros tomem dano)
     public int GetArcherMaxHp()
     {
         return 2 + ((ArcherHpLevel - 1) * 1);
     }
 
-    // Ex: Começa dando 1 de dano, ganha +1 por nível
+    // Ex: ComeÃ§a dando 1 de dano, ganha +1 por nÃ­vel
     public int GetArcherDamage()
     {
         return 1 + ((ArcherDamageLevel - 1) * 1);
     }
 
-    // Ex: Flecha começa com velocidade 5, ganha +1.5 por nível
+    // Ex: Flecha comeÃ§a com velocidade 5, ganha +1.5 por nÃ­vel
     public float GetArrowSpeed()
     {
         return 5f + ((ArrowSpeedLevel - 1) * 1);
@@ -154,7 +154,7 @@ public class UpgradeManager : MonoBehaviour
         PlayerPrefs.DeleteAll();
         PlayerPrefs.Save();
 
-        LoadUpgrades(); // Como apagamos tudo, isso vai carregar tudo no Nível 1
+        LoadUpgrades(); // Como apagamos tudo, isso vai carregar tudo no NÃ­vel 1
 
         OnUpgradesChanged?.Invoke(); // Avisa a tela da loja para se atualizar
     }

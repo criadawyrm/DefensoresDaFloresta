@@ -1,6 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.SceneManagement; // Necess·rio para reiniciar a fase
+using UnityEngine.SceneManagement; // Necess√°rio para reiniciar a fase
 using TMPro;
 using DG.Tweening;
 using System.Xml.Serialization;
@@ -38,7 +38,7 @@ public class HUDManager : MonoBehaviour
         // Garante que a tela de Game Over comece escondida
         _gameOverPanel.SetActive(false);
 
-        // Exemplo de como atualizar a onda (VocÍ chamar· isso do seu LevelManager depois)
+        // Exemplo de como atualizar a onda (Voc√™ chamar√° isso do seu LevelManager depois)
         UpdateWave(1);
     }
 
@@ -115,7 +115,7 @@ public class HUDManager : MonoBehaviour
     // Recebe o tempo restante em Float (ex: 29.5342s)
     private void UpdateTimerUI(float timeRemaining)
     {
-        // Mathf.CeilToInt arredonda sempre para cima (29.1 vira 30) para o relÛgio ficar bonito
+        // Mathf.CeilToInt arredonda sempre para cima (29.1 vira 30) para o rel√≥gio ficar bonito
         int seconds = Mathf.CeilToInt(timeRemaining);
 
         _enemyDamage.text = $"Dano Lenhador:{SaveManager.Instance.dados.EnemyDamage.ToString()}";
@@ -151,7 +151,7 @@ public class HUDManager : MonoBehaviour
 
     public void UpdateWave(int waveNumber)
     {
-        // Busca a traduÁ„o e junta com o n˙mero
+        // Busca a tradu√ß√£o e junta com o n√∫mero
         SaveManager.Instance.dados.ActualWave = waveNumber;
         SaveManager.Instance.SalvarJogo();
 
@@ -165,14 +165,14 @@ public class HUDManager : MonoBehaviour
 
         _gameOverTitle.text = LocalizationManager.Get("game_over");
 
-        // NOVO: Para o relÛgio do WaveManager
+        // NOVO: Para o rel√≥gio do WaveManager
         if (_levelManager != null) _levelManager.StopGame();
 
         // NOVO: Congela o tempo da engine! Nada mais se move ou atira.
         Time.timeScale = 0f;
     }
 
-    // MÈtodo que ser· chamado pelo Bot„o na tela
+    // M√©todo que ser√° chamado pelo Bot√£o na tela
     public void RestartGame()
     {
         Time.timeScale = 1f;

@@ -5,11 +5,11 @@ public class AudioManager : MonoBehaviour
 {
     public static AudioManager Instance { get; private set; }
 
-    [Header("Fontes de ¡udio (Caixas de Som)")]
-    [SerializeField] private AudioSource _sfxSource; // Para os efeitos r·pidos
-    [SerializeField] private AudioSource _musicSource; // Para a m˙sica de fundo
+    [Header("Fontes de √Åudio (Caixas de Som)")]
+    [SerializeField] private AudioSource _sfxSource; // Para os efeitos r√°pidos
+    [SerializeField] private AudioSource _musicSource; // Para a m√∫sica de fundo
 
-    [Header("Clipes de ¡udio (Arquivos MP3/WAV)")]
+    [Header("Clipes de √Åudio (Arquivos MP3/WAV)")]
     public AudioClip enemyHitClip;
     public AudioClip enemyDeathClip;
     public AudioClip allyHitClip;
@@ -27,15 +27,15 @@ public class AudioManager : MonoBehaviour
         }
         Instance = this;
 
-        // Faz o AudioManager sobreviver ‡ troca de cenas!
+        // Faz o AudioManager sobreviver √† troca de cenas!
         DontDestroyOnLoad(gameObject);
     }
 
     private void Start()
     {
-        // NOVO: LÍ os volumes salvos direto do nosso Gerenciador Central (JSON)!
+        // NOVO: L√™ os volumes salvos direto do nosso Gerenciador Central (JSON)!
         // Importante: Lemos isso no Start() para garantir que o SaveManager 
-        // j· teve tempo de puxar o arquivo JSON no Awake() dele.
+        // j√° teve tempo de puxar o arquivo JSON no Awake() dele.
         SetMusicVolume(SaveManager.Instance.dados.volumeMusic);
         SetSFXVolume(SaveManager.Instance.dados.volumeSFX);
     }
@@ -44,7 +44,7 @@ public class AudioManager : MonoBehaviour
     {
         _musicSource.volume = volume;
 
-        // NOVO: Salva a configuraÁ„o atualizada direto na nossa classe global
+        // NOVO: Salva a configura√ß√£o atualizada direto na nossa classe global
         SaveManager.Instance.dados.volumeMusic = volume;
         SaveManager.Instance.SalvarJogo();
     }
@@ -53,7 +53,7 @@ public class AudioManager : MonoBehaviour
     {
         _sfxSource.volume = volume;
 
-        // NOVO: Salva a configuraÁ„o atualizada direto na nossa classe global
+        // NOVO: Salva a configura√ß√£o atualizada direto na nossa classe global
         SaveManager.Instance.dados.volumeSFX = volume;
         SaveManager.Instance.SalvarJogo();
     }

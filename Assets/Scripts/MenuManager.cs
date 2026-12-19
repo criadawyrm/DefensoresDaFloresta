@@ -9,12 +9,12 @@ public class MenuManager : MonoBehaviour
     [SerializeField] private CanvasGroup _splashCanvasGroup;
     [SerializeField] private float _splashDuration = 2f;
 
-    [Header("PainÈis")]
+    [Header("Pain√©is")]
     [SerializeField] private GameObject _splashPanel;
     [SerializeField] private GameObject _mainMenuPanel;
     [SerializeField] private GameObject _storePanel;
 
-    // VARI¡VEL DE CONTROLE: Lembra se a logo j· foi exibida nesta sess„o do jogo
+    // VARI√ÅVEL DE CONTROLE: Lembra se a logo j√° foi exibida nesta sess√£o do jogo
     private static bool _hasShownSplash = false;
 
     private void Start()
@@ -23,12 +23,12 @@ public class MenuManager : MonoBehaviour
         _splashPanel.SetActive(false);
         _mainMenuPanel.SetActive(false);
 
-        // Se a logo J¡ foi exibida antes, pula direto para o Menu Principal!
+        // Se a logo J√Å foi exibida antes, pula direto para o Menu Principal!
         if (_hasShownSplash)
         {
             _splashPanel.SetActive(false);
 
-            // LÍ o bilhete. Se for igual a 1, significa que o jogador apertou o bot„o na tela de Game Over
+            // L√™ o bilhete. Se for igual a 1, significa que o jogador apertou o bot√£o na tela de Game Over
             if (SaveManager.Instance.dados.OpenUpgradesOnLoad == 1)
             {
                 _storePanel.SetActive(true);
@@ -40,7 +40,7 @@ public class MenuManager : MonoBehaviour
         }
         else
         {
-            // … a primeira vez que o jogo abriu: mostra a logo e marca como true
+            // √â a primeira vez que o jogo abriu: mostra a logo e marca como true
             _hasShownSplash = true;
 
             _splashPanel.SetActive(true);
@@ -66,7 +66,7 @@ public class MenuManager : MonoBehaviour
         _mainMenuPanel.SetActive(true);
     }
 
-    // --- FUN«’ES DOS BOT’ES ---
+    // --- FUN√á√ïES DOS BOT√ïES ---
 
     public void OnPlayButtonClicked()
     {

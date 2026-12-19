@@ -10,7 +10,7 @@ public static class LocalizationManager
     public static Language CurrentLanguage = Language.PT_BR;
     public static event Action OnLanguageChanged;
 
-    // NOVO: Construtor est·tico. Roda sozinho na primeira vez que o jogo chama o LocalizationManager
+    // NOVO: Construtor est√°tico. Roda sozinho na primeira vez que o jogo chama o LocalizationManager
     static LocalizationManager()
     {
         string savedLang = SaveManager.Instance.dados.GameLanguage;
@@ -23,7 +23,7 @@ public static class LocalizationManager
 
     public static void SetLanguage(string langCode)
     {
-        // NOVO: Atualiza o Enum que o mÈtodo Get() usa para ler a lista
+        // NOVO: Atualiza o Enum que o m√©todo Get() usa para ler a lista
         if (langCode == "en-US")
             CurrentLanguage = Language.EN_US;
         else
@@ -37,11 +37,11 @@ public static class LocalizationManager
         OnLanguageChanged?.Invoke();
     }
 
-    // Dicion·rio: Chave -> Array de traduÁıes [PortuguÍs, InglÍs]
+    // Dicion√°rio: Chave -> Array de tradu√ß√µes [Portugu√™s, Ingl√™s]
     private static Dictionary<string, string[]> _dictionary = new Dictionary<string, string[]>
     {
         { "wave_prefix", new string[] { "Onda ", "Wave " } },
-        { "game_over",   new string[] { "¡rvore DestruÌdo!", "Tree Destroyed!" } },
+        { "game_over",   new string[] { "√Årvore Destru√≠do!", "Tree Destroyed!" } },
         { "battle_go_menu_btn",   new string[] { "Voltar ao Menu", "Return to Menu" } },
         { "battle_go_upgrade_btn",   new string[] { "Ir para Melhorias", "Go to Upgrades" } },
         { "battle_restart_btn",   new string[] { "Reiniciar", "Restart" } },
@@ -49,30 +49,30 @@ public static class LocalizationManager
         { "menu_play",   new string[] { "Jogar", "Play" } },
         { "menu_store",  new string[] { "Melhorias", "Upgrades" } },
         { "menu_back",   new string[] { "Voltar", "Back" } },
-        { "menu_config",   new string[] { "ConfiguraÁıes", "Settings" } }, // Ajustado para o plural
+        { "menu_config",   new string[] { "Configura√ß√µes", "Settings" } }, // Ajustado para o plural
 
         { "up_archer_hp",     new string[] { "Vida Arqueiro", "Archer HP" } },
         { "up_archer_dmg",    new string[] { "Dano Arqueiro", "Archer Damage" } },
         { "up_arrow_speed",   new string[] { "Veloc. Flecha", "Arrow Speed" } },
-        { "up_tree_hp",     new string[] { "Vida ¡rvore", "Tree HP" } },
+        { "up_tree_hp",     new string[] { "Vida √Årvore", "Tree HP" } },
         { "down_axe_speed",     new string[] { "Veloc. Machado", "Axe Speed" } },
         { "down_lumberjack_speed",     new string[] { "Veloc. Lenhador", "Lumberjack Speed" } },
 
-        { "level_prefix",     new string[] { "Atual: ", "Current: " } }, // Adicionado os dois pontos para ficar alinhado com o preÁo
-        { "price_prefix",     new string[] { "PreÁo: ", "Cost: " } },
-        { "slider_music",     new string[] { "Volume da M˙sica", "Music Volume" } }, // Removido o dois pontos para padronizar
+        { "level_prefix",     new string[] { "Atual: ", "Current: " } }, // Adicionado os dois pontos para ficar alinhado com o pre√ßo
+        { "price_prefix",     new string[] { "Pre√ßo: ", "Cost: " } },
+        { "slider_music",     new string[] { "Volume da M√∫sica", "Music Volume" } }, // Removido o dois pontos para padronizar
         { "slider_sfx",       new string[] { "Volume dos Efeitos", "SFX Volume" } }, // Removido o dois pontos para padronizar
         { "settings_give_up_btn",   new string[] { "Desistir", "Give Up" } }, // Ajustado para Title Case
         { "settings_restart_btn",   new string[] { "Reiniciar", "Restart" } },
 
-        { "tutorial_conversation0",   new string[] { "PajÈ! Os lenhadores retornaram para derrubar nossa ·rvore sagrada!!!", "Shaman! The lumberjacks have returned to cut down our sacred tree!!!" } },
-        { "tutorial_conversation1",   new string[] { "N„o se preocupem. AtÈ hoje enfretamos essa ameaÁa, e n„o ser· hoje que eles ir„o passar.", "nDon't worry. We have faced this threat until now, and today is not the day they will get through." } },
+        { "tutorial_conversation0",   new string[] { "Paj√©! Os lenhadores retornaram para derrubar nossa √°rvore sagrada!!!", "Shaman! The lumberjacks have returned to cut down our sacred tree!!!" } },
+        { "tutorial_conversation1",   new string[] { "N√£o se preocupem. At√© hoje enfretamos essa amea√ßa, e n√£o ser√° hoje que eles ir√£o passar.", "nDon't worry. We have faced this threat until now, and today is not the day they will get through." } },
         { "tutorial_conversation2",   new string[] { "Precisamos defender os Arqueiros para que eles consigam destruir os Lenhadores.", "We need to defend the Archers so they can destroy the Lumberjacks." } },
-        { "tutorial_conversation3",   new string[] { "E com nosso escudo m·gico conseguimos devolver os machados disparados pelos Lenhadores.", "And with our magic shield, we managed to deflect the axes fired by the Lumberjacks." } },
+        { "tutorial_conversation3",   new string[] { "E com nosso escudo m√°gico conseguimos devolver os machados disparados pelos Lenhadores.", "And with our magic shield, we managed to deflect the axes fired by the Lumberjacks." } },
         { "tutorial_conversation4",   new string[] { "Toque no lado ESQUERDO da tela para me mover para a esquerda!", "Tap the LEFT side of the screen to move me to the left!" } },
         { "tutorial_conversation5",   new string[] { "Excelente! Agora toque no lado DIREITO para me mover de volta ao centro!", "Excellent! Now tap the RIGHT side to move me back to the center!" } },
         { "tutorial_conversation6",   new string[] { "Muito bem! Toque no lado DIREITO novamente para me mover para a direita!", "Very good! Tap the RIGHT side again to move me to the right!" } },
-        { "tutorial_conversation7",   new string[] { "Estamos preparados! Com a forÁa de nosso PajÈ iremos conseguir defender nossa ·rvore sagrada!", "We are ready! With the strength of our Shaman, we will succeed in defending our sacred tree!" } },
+        { "tutorial_conversation7",   new string[] { "Estamos preparados! Com a for√ßa de nosso Paj√© iremos conseguir defender nossa √°rvore sagrada!", "We are ready! With the strength of our Shaman, we will succeed in defending our sacred tree!" } },
 
         { "info_flecha_fogo",   new string[] { "Flecha de Fogo: Aumenta o dano da flecha.", "Fire Arrow: Increases arrow damage." } },
         { "info_flecha_raio",   new string[] { "Flecha de Raio: Da dano em todos os inimigos da fileira.", "Lightning Arrow: Deals damage to all enemies in the row." } },
@@ -89,6 +89,6 @@ public static class LocalizationManager
         {
             return translations[(int)CurrentLanguage];
         }
-        return key; // Retorna a prÛpria chave caso esqueÁa de traduzir algo
+        return key; // Retorna a pr√≥pria chave caso esque√ßa de traduzir algo
     }
 }

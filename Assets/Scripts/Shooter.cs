@@ -49,7 +49,7 @@ public class Shooter : MonoBehaviour
         }
     }
 
-    // 1. Chamado pelo seu sistema de cadência de tiro: apenas inicia a animação
+    // 1. Chamado pelo seu sistema de cadÃªncia de tiro: apenas inicia a animaÃ§Ã£o
     public void Fire()
     {
         if (ProjectilePoolManager.Instance == null) return;
@@ -59,7 +59,7 @@ public class Shooter : MonoBehaviour
             _animator.Play(_attackAnimationState, 0, 0f);
         }
 
-        // Se não usar evento de animação (ex: inimigos), dispara na hora como antes
+        // Se nÃ£o usar evento de animaÃ§Ã£o (ex: inimigos), dispara na hora como antes
         if (!_useAnimationEvent || _animator == null)
         {
             ReleaseProjectile();

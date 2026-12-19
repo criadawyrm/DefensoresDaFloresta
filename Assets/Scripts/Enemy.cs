@@ -15,7 +15,7 @@ public class Enemy : MonoBehaviour
     [SerializeField] private ParticleSystem _deathVFXPrefab;
     [SerializeField] private HealthDisplay _healthDisplay;
 
-    [Header("Variações Visuais (Lenhadores)")]
+    [Header("VariaÃ§Ãµes Visuais (Lenhadores)")]
     [SerializeField] private Sprite[] _lumberjackSprites;
 
     public event Action<Enemy> OnDied;
@@ -35,20 +35,20 @@ public class Enemy : MonoBehaviour
 
     private void OnEnable()
     {
-        // 1. Verifica se você lembrou de colocar as imagens na lista
+        // 1. Verifica se vocÃª lembrou de colocar as imagens na lista
         if (_lumberjackSprites.Length > 0 && _spriteRenderer != null)
         {
-            // 2. Sorteia um número de 0 até o tamanho da lista (ex: de 0 a 2)
+            // 2. Sorteia um nÃºmero de 0 atÃ© o tamanho da lista (ex: de 0 a 2)
             int randomIndex = UnityEngine.Random.Range(0, _lumberjackSprites.Length);
 
             // 3. Veste o inimigo com a imagem sorteada!
             _spriteRenderer.sprite = _lumberjackSprites[randomIndex];
         }
 
-        // ... resto do seu código de OnEnable (se houver) ...
+        // ... resto do seu cÃ³digo de OnEnable (se houver) ...
     }
 
-    // Chamado pelo LevelManager quando uma onda começar
+    // Chamado pelo LevelManager quando uma onda comeÃ§ar
     public void Spawn(int currentWave)
     {
         _spriteRenderer.transform.DOKill();
@@ -76,7 +76,7 @@ public class Enemy : MonoBehaviour
         if (AudioManager.Instance != null)
             AudioManager.Instance.PlaySFX(AudioManager.Instance.enemyHitClip);
 
-        // Para a animação de escala anterior se ele tomar muitos danos rápidos
+        // Para a animaÃ§Ã£o de escala anterior se ele tomar muitos danos rÃ¡pidos
         _spriteRenderer.transform.DOComplete();
 
         if (DamagePopupManager.Instance != null)
@@ -86,9 +86,9 @@ public class Enemy : MonoBehaviour
 
         _currentHp -= damage;
 
-        // CORREÇÃO: estava chamando sem null-check aqui (diferente do Spawn()),
-        // quebrava com NullReferenceException se _healthDisplay não fosse
-        // atribuído no inspector.
+        // CORREÃ‡ÃƒO: estava chamando sem null-check aqui (diferente do Spawn()),
+        // quebrava com NullReferenceException se _healthDisplay nÃ£o fosse
+        // atribuÃ­do no inspector.
         if (_healthDisplay != null)
         {
             _healthDisplay.UpdateHealth(_currentHp);
@@ -109,10 +109,10 @@ public class Enemy : MonoBehaviour
 
     private void Die()
     {
-        // Tenta matar a animação do Shooter (se ele tiver um)
+        // Tenta matar a animaÃ§Ã£o do Shooter (se ele tiver um)
         if (Shooter != null)
         {
-            // Se você puder expor o transform visuals ou matar direto no transform dele:
+            // Se vocÃª puder expor o transform visuals ou matar direto no transform dele:
             // Vamos garantir matando todos os tweens filhos do objeto do inimigo:
             transform.DOKill();
         }
