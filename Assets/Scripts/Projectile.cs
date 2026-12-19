@@ -1,0 +1,136 @@
+using UnityEngine;
+using UnityEngine.Pool;
+
+public class Projectile : MonoBehaviour
+{
+    [SerializeField] private Rigidbody2D _rb;
+    [SerializeField] private ProjectileVisuals _visuals;
+
+    private float _speed;
+    private Vector2 _direction;
+    private IObjectPool<Projectile> _pool;
+
+    private bool _hasHit;
+    private bool _isReflected;
+
+    private int _originalLayer;
+
+    // NOVA VARIÁVEL: Guarda o dano que veio do Shooter
+    private int _damage;
+
+    private void Awake()
+    {
+        _originalLayer = gameObject.layer;
+    }
+
+    // --- MUDANÇA: Recebe se o ataque é especial (Flecha de Fogo) ---
+    public void Init(Vector2 position, Vector2 direction, float speed, IObjectPool<Projectile> pool, int damage, bool isSpecialAttack = false)
+    {
+        transform.position = position;
+        _direction = direction;
+        _speed = speed;
+        _pool = pool;
+
+        // Se for um ataque especial (Flecha de fogo), aplica um bônus monstruoso de dano! (Dobro)
+        _damage = isSpecialAttack ? damage * 2 : damage;
+
+        _hasHit = false;
+        _isReflected = false;
+        gameObject.layer = _originalLayer;
+
+        gameObject.SetActive(true);
+
+        // --- A MÁGICA VISUAL ---
+        // Pede para o ProjectileVisuals alterar a aparência baseado no tipo de tiro
+        if (_visuals != null)
+        {
+            _visuals.OnSpawn(isSpecialAttack);
+        }
+    }
+
+    private void FixedUpdate()
+    {
+        Vector2 newPos = _rb.position + _direction * _speed * Time.fixedDeltaTime;
+        _rb.MovePosition(newPos);
+    }
+
+    private void OnTriggerEnter2D(Collider2D collision)
+    {
+        if (_hasHit) return;
+
+        // 1. SE O MACHADO BATER NO ESCUDO (E AINDA NÃO FOI REFLETIDO)
+        if (!_isReflected && collision.CompareTag("Player"))
+        {
+            _hasHit = true;
+            if (collision.TryGetComponent(out ShieldController shield))
+                shield.PlayBlockFeedback();
+
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.PlaySFX(AudioManager.Instance.parryClip);
+
+            ReflectProjectile();
+            return;
+        }
+
+        // 2. COMPORTAMENTO SE JÁ FOI REFLETIDO (Parry)
+        if (_isReflected)
+        {
+            if (collision.CompareTag("Enemy"))
+            {
+                _hasHit = true;
+                if (collision.TryGetComponent(out Enemy enemy))
+                    enemy.TakeDamage(_damage * 2); // Aplica o Dano Duplo com base no dano original!
+                ReturnToPool();
+            }
+            else if (collision.CompareTag("Boundary"))
+            {
+                _hasHit = true;
+                ReturnToPool();
+            }
+        }
+        // 3. COMPORTAMENTO NORMAL (Flecha aliada ou Machado inimigo)
+        else
+        {
+            if (collision.CompareTag("Tree"))
+            {
+                _hasHit = true;
+                if (collision.TryGetComponent(out Tree tree))
+                    tree.TakeDamage(_damage); // Aplica o dano na árvore
+                ReturnToPool();
+            }
+            else if (collision.CompareTag("Ally"))
+            {
+                _hasHit = true;
+                if (collision.TryGetComponent(out Ally ally))
+                    ally.TakeDamage(_damage); // Aplica o dano no Aliado
+                ReturnToPool();
+            }
+            else if (collision.CompareTag("Enemy"))
+            {
+                _hasHit = true;
+                if (collision.TryGetComponent(out Enemy enemy))
+                    enemy.TakeDamage(_damage); // Aqui a flecha aplica o Dano do Upgrade (e dobrado se for especial)!
+                ReturnToPool();
+            }
+            else if (collision.CompareTag("Boundary"))
+            {
+                _hasHit = true;
+                ReturnToPool();
+            }
+        }
+    }
+
+    private void ReflectProjectile()
+    {
+        _isReflected = true;
+        _direction = Vector2.up;
+        _hasHit = false;
+
+        gameObject.layer = LayerMask.NameToLayer("Ally");
+    }
+
+    private void ReturnToPool()
+    {
+        _pool.Release(this);
+    }
+}

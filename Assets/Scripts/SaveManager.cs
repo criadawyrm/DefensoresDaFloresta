@@ -1,0 +1,49 @@
+using UnityEngine;
+
+public class SaveManager : MonoBehaviour
+{
+    // O Singleton: Permite acessar o save de QUALQUER script usando SaveManager.Instance
+    public static SaveManager Instance;
+
+    public DadosDoJogador dados;
+    private string chaveSave = "SaveGeral";
+
+    private void Awake()
+    {
+        // Garante que só exista um SaveManager no jogo inteiro
+        if (Instance == null)
+        {
+            Instance = this;
+            DontDestroyOnLoad(gameObject); // Não destrói ao mudar de cena
+            CarregarJogo(); // Carrega os dados assim que o jogo abre
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+    }
+
+    public void SalvarJogo()
+    {
+        string json = JsonUtility.ToJson(dados);
+        PlayerPrefs.SetString(chaveSave, json);
+        PlayerPrefs.Save();
+        Debug.Log("Jogo Salvo: " + json); // Ajuda muito a debugar!
+    }
+
+    public void CarregarJogo()
+    {
+        string jsonSalvo = PlayerPrefs.GetString(chaveSave, "");
+
+        if (jsonSalvo != "")
+        {
+            dados = JsonUtility.FromJson<DadosDoJogador>(jsonSalvo);
+        }
+        else
+        {
+            // É a primeira vez do jogador. Cria os dados do zero.
+            dados = new DadosDoJogador();
+            dados.flechasCompradas[(int)TipoFlecha.Normal] = true; // Já começa com a normal
+        }
+    }
+}

@@ -1,0 +1,182 @@
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.SceneManagement; // Necessário para reiniciar a fase
+using TMPro;
+using DG.Tweening;
+using System.Xml.Serialization;
+
+public class HUDManager : MonoBehaviour
+{
+    [Header("References")]
+    [SerializeField] private Tree _tree;
+    [SerializeField] private TMP_Text _hpText;
+
+    [Header("Wave Info")]
+    [SerializeField] private TMP_Text _waveText;
+    [SerializeField] private TMP_Text _timerText;
+    [SerializeField] private TMP_Text _waveText2;
+    [SerializeField] private TMP_Text _timerText2;
+    [SerializeField] private LevelManager _levelManager;
+
+    [Header("Game Over")]
+    [SerializeField] private GameObject _gameOverPanel;
+    [SerializeField] private TMP_Text _gameOverTitle;
+
+    [Header("Economy UI")]
+    [SerializeField] private TMP_Text _coinText;
+    [SerializeField] private EconomyManager _economyManager;
+
+    [Header("Testes")]
+    [SerializeField] private TMP_Text _enemyDamage;
+    [SerializeField] private TMP_Text _enemySpeed;
+    [SerializeField] private TMP_Text _enemyFireRate;
+
+    private Enums.Statusjogo _statusJogo;
+
+    private void Start()
+    {
+        // Garante que a tela de Game Over comece escondida
+        _gameOverPanel.SetActive(false);
+
+        // Exemplo de como atualizar a onda (Você chamará isso do seu LevelManager depois)
+        UpdateWave(1);
+    }
+
+    public void JogoIniciado()
+    {
+        _statusJogo = Enums.Statusjogo.JogoIniciado;
+    }
+
+    public void OndaIniciada()
+    {
+        _statusJogo = Enums.Statusjogo.OndaIniciada;
+    }
+
+    public void OndaFinalizada()
+    {
+        _statusJogo = Enums.Statusjogo.OndaFinalizada;
+    }
+
+    public void GameOver()
+    {
+        _statusJogo = Enums.Statusjogo.GameOver;
+    }
+
+    public void JogoPausado()
+    {
+        _statusJogo = Enums.Statusjogo.Pausado;
+    }
+
+    private void OnEnable()
+    {
+        if (_tree != null)
+        {
+            _tree.OnHealthChanged += UpdateHealthUI;
+            _tree.OnDied += TriggerGameOver;
+        }
+
+        if (_levelManager != null)
+        {
+            _levelManager.OnWaveChanged += UpdateWave;
+            _levelManager.OnTimerUpdated += UpdateTimerUI;
+        }
+
+        if (_economyManager != null)
+        {
+            _economyManager.OnCoinsChanged += UpdateCoinUI;
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (_tree != null)
+        {
+            _tree.OnHealthChanged -= UpdateHealthUI;
+            _tree.OnDied -= TriggerGameOver;
+        }
+
+        if (_levelManager != null)
+        {
+            _levelManager.OnWaveChanged += UpdateWave;
+            _levelManager.OnTimerUpdated += UpdateTimerUI;
+        }
+
+        if (_economyManager != null)
+        {
+            _economyManager.OnCoinsChanged -= UpdateCoinUI;
+        }
+    }
+
+    private void UpdateCoinUI(int currentCoins)
+    {
+        _coinText.text = currentCoins.ToString();
+    }
+
+    // Recebe o tempo restante em Float (ex: 29.5342s)
+    private void UpdateTimerUI(float timeRemaining)
+    {
+        // Mathf.CeilToInt arredonda sempre para cima (29.1 vira 30) para o relógio ficar bonito
+        int seconds = Mathf.CeilToInt(timeRemaining);
+
+        _enemyDamage.text = $"Dano Lenhador:{SaveManager.Instance.dados.EnemyDamage.ToString()}";
+        _enemySpeed.text = $"Vel. Lenhador:{SaveManager.Instance.dados.EnemySpeed.ToString()}";
+        _enemyFireRate.text = $"Fire Rate. Lenhador:{SaveManager.Instance.dados.EnemyFireRate.ToString()}";
+
+        if (_statusJogo == Enums.Statusjogo.JogoIniciado || _statusJogo == Enums.Statusjogo.OndaFinalizada)
+        {
+            if (!_timerText2.enabled)
+                _timerText2.enabled = true;
+
+            if (!_waveText2.enabled)
+                _waveText2.enabled = true;
+
+            if (_timerText2.enabled)
+                _timerText2.text = $"{LocalizationManager.Get("get_ready_wave")}{seconds.ToString().PadLeft(2, '0')}s";
+        }
+        else if (_statusJogo == Enums.Statusjogo.OndaIniciada)
+        {
+            if (_timerText2.enabled)
+                _timerText2.enabled = false;
+
+            if (_waveText2.enabled)
+                _waveText2.enabled = false;
+
+            _timerText.text = $"{seconds.ToString().PadLeft(2, '0')}s";
+        }
+    }
+    private void UpdateHealthUI(int currentHp, int maxHp)
+    {
+        _hpText.text = currentHp.ToString();
+    }
+
+    public void UpdateWave(int waveNumber)
+    {
+        // Busca a tradução e junta com o número
+        SaveManager.Instance.dados.ActualWave = waveNumber;
+        SaveManager.Instance.SalvarJogo();
+
+        _waveText.text = LocalizationManager.Get("wave_prefix") + waveNumber;
+        _waveText2.text = LocalizationManager.Get("wave_prefix") + waveNumber;
+    }
+
+    private void TriggerGameOver()
+    {
+        _gameOverPanel.SetActive(true);
+
+        _gameOverTitle.text = LocalizationManager.Get("game_over");
+
+        // NOVO: Para o relógio do WaveManager
+        if (_levelManager != null) _levelManager.StopGame();
+
+        // NOVO: Congela o tempo da engine! Nada mais se move ou atira.
+        Time.timeScale = 0f;
+    }
+
+    // Método que será chamado pelo Botão na tela
+    public void RestartGame()
+    {
+        Time.timeScale = 1f;
+
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+}
