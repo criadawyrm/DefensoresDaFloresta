@@ -96,9 +96,18 @@ public class Shooter : MonoBehaviour
         {
             float calculatedSpeed = finalSpeed + (_waveCount - 1) + (int)Math.Floor(_waveCount / 5.0);
             finalSpeed = Mathf.Min(calculatedSpeed, 30f);
-            SaveManager.Instance.dados.EnemySpeed = finalSpeed;
-            SaveManager.Instance.dados.EnemyDamage = finalDamage;
-            SaveManager.Instance.SalvarJogo();
+
+            // Downgrade "Velocidade do Machado" comprado na loja
+            if (UpgradeManager.Instance != null)
+                finalSpeed *= UpgradeManager.Instance.GetAxeSpeedMultiplier();
+
+            // Só atualiza em memória. Gravar em disco a cada machado travava o
+            // jogo no celular; o LevelManager salva no fim da onda/partida.
+            if (SaveManager.Instance != null)
+            {
+                SaveManager.Instance.dados.EnemySpeed = finalSpeed;
+                SaveManager.Instance.dados.EnemyDamage = finalDamage;
+            }
         }
 
         bool isSpecialAttack = _isNextShotFire;

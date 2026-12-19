@@ -42,8 +42,27 @@ public class SaveManager : MonoBehaviour
         else
         {
             // É a primeira vez do jogador. Cria os dados do zero.
-            dados = new DadosDoJogador();
-            dados.flechasCompradas[(int)TipoFlecha.Normal] = true; // Já começa com a normal
+            dados = CriarDadosNovos();
         }
+    }
+
+    // Apaga o progresso (diamantes, upgrades, ondas, tutorial), mas mantém
+    // as configurações do jogador: volume e idioma.
+    public void ResetarProgresso()
+    {
+        DadosDoJogador novos = CriarDadosNovos();
+        novos.volumeMusic = dados.volumeMusic;
+        novos.volumeSFX = dados.volumeSFX;
+        novos.GameLanguage = dados.GameLanguage;
+
+        dados = novos;
+        SalvarJogo();
+    }
+
+    private DadosDoJogador CriarDadosNovos()
+    {
+        DadosDoJogador novos = new DadosDoJogador();
+        novos.flechasCompradas[(int)TipoFlecha.Normal] = true; // Já começa com a normal
+        return novos;
     }
 }

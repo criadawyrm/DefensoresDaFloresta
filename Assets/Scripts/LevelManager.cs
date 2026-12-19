@@ -227,8 +227,13 @@ public class LevelManager : MonoBehaviour
 
                 enemy.transform.position = new Vector2(posX, posY);
 
-                // Manda a onda atual para o minotauro saber o quão forte deve ficar
+                // Manda a onda atual para o lenhador saber o quão forte deve ficar
                 enemy.Spawn(_waveCount);
+
+                // Sem isso o Shooter ficava sempre na onda 1 e a velocidade
+                // do machado nunca aumentava
+                if (enemy.Shooter != null)
+                    enemy.Shooter.SetWave(_waveCount);
 
                 _activeEnemies.Add(enemy);
                 _spawnedThisWave++;
@@ -280,10 +285,17 @@ public class LevelManager : MonoBehaviour
     {
         if (_activeEnemies.Count == 0) return;
 
+        // Downgrade "Velocidade do Lenhador" comprado na loja: encurta o passo.
+        // (Quando os lenhadores passarem a andar continuamente, o mesmo
+        // multiplicador vai reduzir a velocidade de caminhada.)
+        float moveDistance = _moveDownDistance;
+        if (UpgradeManager.Instance != null)
+            moveDistance *= UpgradeManager.Instance.GetLumberjackSpeedMultiplier();
+
         for (int i = _activeEnemies.Count - 1; i >= 0; i--)
         {
             Enemy enemy = _activeEnemies[i];
-            float newY = enemy.transform.position.y - _moveDownDistance;
+            float newY = enemy.transform.position.y - moveDistance;
 
             if (newY <= _criticalYThreshold)
             {
@@ -343,19 +355,20 @@ public class LevelManager : MonoBehaviour
         // A cada onda, o tempo entre os tiros cai 0.02s.
         // Mathf.Max garante que o tempo nunca seja menor que 0.25s.
         float currentEnemyFireRate = Mathf.Max(0.25f, _enemyFireRate - ((_waveCount - 1) * 0.025f));
+
+        // Só em memória: antes salvava em disco TODO frame, o que travava no celular.
+        // O save acontece na troca de onda (HUDManager.UpdateWave) e no StopGame.
         SaveManager.Instance.dados.EnemyFireRate = currentEnemyFireRate;
-        SaveManager.Instance.SalvarJogo();
 
         if (_enemyTimer >= currentEnemyFireRate && _activeEnemies.Count > 0)
         {
             _enemyTimer = 0f;
 
-            // Escolhe um minotauro vivo aleatório
+            // Escolhe um lenhador vivo aleatório
             int randomIndex = UnityEngine.Random.Range(0, _activeEnemies.Count);
 
-            // TODO(perf): trocar por uma referência cacheada (ex. enemy.Shooter)
-            // preenchida no Awake do Enemy, evitando o TryGetComponent a cada tiro.
-            if (_activeEnemies[randomIndex].TryGetComponent(out Shooter shooter))
+            Shooter shooter = _activeEnemies[randomIndex].Shooter;
+            if (shooter != null)
             {
                 shooter.Fire();
             }
@@ -376,6 +389,11 @@ public class LevelManager : MonoBehaviour
 
     public void StopGame()
     {
+        // A morte da árvore chama StopGame duas vezes (OnTreeDestroyed aqui e
+        // OnDied → HUDManager.TriggerGameOver). Sem esta trava, os diamantes
+        // da partida eram somados duas vezes no cofre.
+        if (CurrentState == GameState.GameOver) return;
+
         SaveManager.Instance.dados.OpenUpgradesOnLoad = 0;
         SaveManager.Instance.SalvarJogo();
 

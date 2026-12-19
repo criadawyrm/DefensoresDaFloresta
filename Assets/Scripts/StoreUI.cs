@@ -85,31 +85,33 @@ public class StoreUI : MonoBehaviour
         _treeHpPriceText.text = UpgradeManager.Instance.GetUpgradeCostTreeHp(UpgradeManager.Instance.TreeHpLevel).ToString();
         _btnTreeHp.interactable = totalCoins >= UpgradeManager.Instance.GetUpgradeCostTreeHp(UpgradeManager.Instance.TreeHpLevel);
 
-        _axeSpeedValueText.text = $"{LocalizationManager.Get("down_axe_speed")}\n{lvText}{UpgradeManager.Instance.GetTreeMaxHp()}";
-        _axeSpeedPriceText.text = UpgradeManager.Instance.GetUpgradeCostTreeHp(UpgradeManager.Instance.TreeHpLevel).ToString();
-        _btnAxeSpeed.interactable = totalCoins >= UpgradeManager.Instance.GetUpgradeCostTreeHp(UpgradeManager.Instance.TreeHpLevel);
+        // Downgrades: mostram quanto da velocidade já foi reduzida (ex: "-15%")
+        UpgradeManager up = UpgradeManager.Instance;
 
-        _lumberjackSpeedValueText.text = $"{LocalizationManager.Get("down_lumberjack_speed")}\n{lvText}{UpgradeManager.Instance.GetTreeMaxHp()}";
-        _lumberjackSpeedPriceText.text = UpgradeManager.Instance.GetUpgradeCostTreeHp(UpgradeManager.Instance.TreeHpLevel).ToString();
-        _btnLumberjackSpeed.interactable = totalCoins >= UpgradeManager.Instance.GetUpgradeCostTreeHp(UpgradeManager.Instance.TreeHpLevel);
+        int axeCost = up.GetDowngradeCostAxeSpeed(up.AxeSpeedLevel);
+        _axeSpeedValueText.text = $"{LocalizationManager.Get("down_axe_speed")}\n-{up.GetAxeSpeedReductionPercent()}%";
+        _axeSpeedPriceText.text = up.IsAxeSpeedMaxed ? "MAX" : axeCost.ToString();
+        _btnAxeSpeed.interactable = !up.IsAxeSpeedMaxed && totalCoins >= axeCost;
 
+        int lumberjackCost = up.GetDowngradeCostLumberjackSpeed(up.LumberjackSpeedLevel);
+        _lumberjackSpeedValueText.text = $"{LocalizationManager.Get("down_lumberjack_speed")}\n-{up.GetLumberjackSpeedReductionPercent()}%";
+        _lumberjackSpeedPriceText.text = up.IsLumberjackSpeedMaxed ? "MAX" : lumberjackCost.ToString();
+        _btnLumberjackSpeed.interactable = !up.IsLumberjackSpeedMaxed && totalCoins >= lumberjackCost;
 
 
 
     }
     public void ResetGameData()
     {
-        // 1. Pede para o Singleton apagar o disco E limpar a própria memória
-        //if (UpgradeManager.Instance != null)
-        //{
-        //    UpgradeManager.Instance.ResetData();
-        //}
-        //else
-        //{
-        //    PlayerPrefs.DeleteAll();
-        //    PlayerPrefs.SetInt("TutorialCompleted", 0);
-        //    PlayerPrefs.Save();
-        //}
+        // 1. Apaga o progresso no disco E na memória (mantém volume e idioma)
+        if (UpgradeManager.Instance != null)
+        {
+            UpgradeManager.Instance.ResetData();
+        }
+        else if (SaveManager.Instance != null)
+        {
+            SaveManager.Instance.ResetarProgresso();
+        }
 
         // 2. Recarrega a cena para garantir que tudo no menu reinicie certinho
         UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);

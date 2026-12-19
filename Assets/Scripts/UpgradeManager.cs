@@ -86,6 +86,11 @@ public class UpgradeManager : MonoBehaviour
 
     public void BuyUpgrade(string upgradeType)
     {
+        // Downgrade já no limite: não cobra nada
+        if ((upgradeType == "AxeSpeedDown" && IsAxeSpeedMaxed) ||
+            (upgradeType == "LumberjackSpeedDown" && IsLumberjackSpeedMaxed))
+            return;
+
         int totalCoins = SaveManager.Instance.dados.moedas;
         int cost = 0;
 
@@ -105,16 +110,19 @@ public class UpgradeManager : MonoBehaviour
             // Deduz as moedas do cofre principal
             totalCoins -= cost;
             SaveManager.Instance.dados.moedas = totalCoins;
-            SaveManager.Instance.SalvarJogo();
 
-            // Aumenta o nível do upgrade escolhido e salva
+            // Aumenta o nível do upgrade escolhido
             switch (upgradeType)
             {
                 case "ArcherHp": ArcherHpLevel++; SaveManager.Instance.dados.Up_ArcherHp = ArcherHpLevel; break;
                 case "ArcherDamage": ArcherDamageLevel++; SaveManager.Instance.dados.Up_ArcherDmg = ArcherDamageLevel; break;
                 case "ArrowSpeed": ArrowSpeedLevel++; SaveManager.Instance.dados.Up_ArrowSpeed = ArrowSpeedLevel; break;
                 case "TreeHp": TreeHpLevel++; SaveManager.Instance.dados.Up_TreeHp = TreeHpLevel; break;
-            }            
+                case "AxeSpeedDown": AxeSpeedLevel++; SaveManager.Instance.dados.Down_AxeSpeed = AxeSpeedLevel; break;
+                case "LumberjackSpeedDown": LumberjackSpeedLevel++; SaveManager.Instance.dados.Down_LumberjackSpeed = LumberjackSpeedLevel; break;
+            }
+
+            // Salva uma vez só, com moedas e nível já atualizados juntos
             SaveManager.Instance.SalvarJogo();
             OnUpgradesChanged?.Invoke();
 
@@ -149,10 +157,43 @@ public class UpgradeManager : MonoBehaviour
     {
         return 5f + ((ArrowSpeedLevel - 1) * 1);
     }
+    // --- DOWNGRADES (efeito nos inimigos) ---
+    // Cada nível de downgrade reduz 5% da velocidade, até no máximo 50% de redução.
+    // Nível 1 = 100% (sem redução), nível 2 = 95%, nível 3 = 90%...
+    private const float DowngradeReductionPerLevel = 0.05f;
+    private const float DowngradeMinMultiplier = 0.5f;
+
+    public float GetAxeSpeedMultiplier()
+    {
+        return Mathf.Max(DowngradeMinMultiplier, 1f - ((AxeSpeedLevel - 1) * DowngradeReductionPerLevel));
+    }
+
+    public float GetLumberjackSpeedMultiplier()
+    {
+        return Mathf.Max(DowngradeMinMultiplier, 1f - ((LumberjackSpeedLevel - 1) * DowngradeReductionPerLevel));
+    }
+
+    // Quanto da velocidade foi reduzida, em % (para mostrar na loja)
+    public int GetAxeSpeedReductionPercent()
+    {
+        return Mathf.RoundToInt((1f - GetAxeSpeedMultiplier()) * 100f);
+    }
+
+    public int GetLumberjackSpeedReductionPercent()
+    {
+        return Mathf.RoundToInt((1f - GetLumberjackSpeedMultiplier()) * 100f);
+    }
+
+    // Depois do limite de redução, comprar mais não teria efeito
+    public bool IsAxeSpeedMaxed => GetAxeSpeedMultiplier() <= DowngradeMinMultiplier;
+    public bool IsLumberjackSpeedMaxed => GetLumberjackSpeedMultiplier() <= DowngradeMinMultiplier;
+
     public void ResetData()
     {
-        PlayerPrefs.DeleteAll();
-        PlayerPrefs.Save();
+        // Antes: PlayerPrefs.DeleteAll() apagava o disco, mas os dados em memória
+        // continuavam iguais e eram salvos de volta logo depois.
+        if (SaveManager.Instance != null)
+            SaveManager.Instance.ResetarProgresso();
 
         LoadUpgrades(); // Como apagamos tudo, isso vai carregar tudo no Nível 1
 

@@ -97,8 +97,8 @@ public class HUDManager : MonoBehaviour
 
         if (_levelManager != null)
         {
-            _levelManager.OnWaveChanged += UpdateWave;
-            _levelManager.OnTimerUpdated += UpdateTimerUI;
+            _levelManager.OnWaveChanged -= UpdateWave;
+            _levelManager.OnTimerUpdated -= UpdateTimerUI;
         }
 
         if (_economyManager != null)
