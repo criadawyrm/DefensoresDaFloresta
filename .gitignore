@@ -1,0 +1,71 @@
+# ===========================================
+# Unity - Defensores da Floresta
+# ===========================================
+
+# Pastas geradas automaticamente pelo Unity (NUNCA subir)
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# Builds do jogo (APK / AAB / pasta .apk)
+/.apk/
+*.apk
+*.aab
+*.apks
+*.obb
+*.symbols.zip
+/[Bb]uild[Rr]eport/
+
+# Assets gerados (Asset Store / plugins de terceiros)
+/[Aa]ssets/AssetStoreTools*
+/[Aa]ssets/[Ss]treamingAssets/aa/*
+/[Aa]ssets/Plugins/Editor/JetBrains*
+
+# Arquivos de projeto da IDE (o Unity recria sozinho)
+.vs/
+.vscode/
+.idea/
+.gradle/
+ExportedObj/
+.consulo/
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Metadados de arquivos já ignorados
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# Crash reports
+sysinfo.txt
+
+# Chaves de assinatura Android (secretas, nunca subir!)
+*.keystore
+*.jks
+user.keystore
+
+# Sistema operacional
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
