@@ -27,6 +27,9 @@ public class LevelManager : MonoBehaviour
     [SerializeField] private float _moveDownDistance = 2.4f;
     [SerializeField] private float _criticalYThreshold = -2f;
 
+    [Tooltip("Dano na árvore quando um lenhador passa pela defesa e chega lá embaixo. Valor fixo, para o upgrade Vida da Árvore ajudar a resistir.")]
+    [SerializeField] private int _enemyReachTreeDamage = 2;
+
     [Header("Wave Tactics")]
     [SerializeField] private int _totalEnemiesPerWave = 18;
     [SerializeField] private float _initialRestDuration = 3f; // Tempo antes da Onda 1
@@ -299,7 +302,8 @@ public class LevelManager : MonoBehaviour
 
             if (newY <= _criticalYThreshold)
             {
-                if (_tree != null) _tree.TakeDamage(1);
+                // Lenhador furou a defesa: dano forte na árvore (um machado tira 1)
+                if (_tree != null) _tree.TakeDamage(_enemyReachTreeDamage);
 
                 // Cancela qualquer animação rodando neste inimigo
                 enemy.transform.DOKill();
