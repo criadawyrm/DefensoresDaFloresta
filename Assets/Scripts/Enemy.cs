@@ -38,9 +38,15 @@ public class Enemy : MonoBehaviour
     private int _variantFrameCount;
     private float _walkAnimTime;
 
+    // Escala do Visuals definida no prefab (para o tamanho ajustado no editor valer no jogo)
+    private Vector3 _visualsBaseScale = Vector3.one;
+
     private void Awake()
     {
         Shooter = GetComponent<Shooter>();
+
+        if (_spriteRenderer != null)
+            _visualsBaseScale = _spriteRenderer.transform.localScale;
     }
 
     private void OnEnable()
@@ -85,7 +91,8 @@ public class Enemy : MonoBehaviour
     public void Spawn(int currentWave)
     {
         _spriteRenderer.transform.DOKill();
-        _spriteRenderer.transform.localScale = Vector3.one;
+        // Volta ao tamanho do prefab (antes forçava 1 e desfazia o ajuste de tamanho)
+        _spriteRenderer.transform.localScale = _visualsBaseScale;
         _spriteRenderer.color = Color.white;
 
         int baseHp = 3;
