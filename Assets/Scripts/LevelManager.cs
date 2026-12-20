@@ -65,6 +65,10 @@ public class LevelManager : MonoBehaviour
     // Eventos para o HUDManager atualizar a tela
     public event Action<int> OnWaveChanged;
     public event Action<float> OnTimerUpdated;
+    // Quantos lenhadores ainda faltam derrotar na onda (na tela + que ainda vão entrar)
+    public event Action<int> OnEnemiesRemainingChanged;
+
+    public int EnemiesRemaining => (_totalEnemiesPerWave - _spawnedThisWave) + _activeEnemies.Count;
 
     private IObjectPool<Enemy> _enemyPool;
     private List<Enemy> _activeEnemies = new List<Enemy>();
@@ -201,12 +205,6 @@ public class LevelManager : MonoBehaviour
                     _spawnTimer = CurrentSpawnInterval;
                 }
             }
-
-            // Relógio da HUD: quanto falta para o último lenhador da onda entrar
-            int remaining = _totalEnemiesPerWave - _spawnedThisWave;
-            _stateTimer = remaining > 0
-                ? Mathf.Max(0f, _spawnTimer) + (remaining - 1) * CurrentSpawnInterval
-                : 0f;
         }
     }
 
@@ -217,6 +215,7 @@ public class LevelManager : MonoBehaviour
     {
         CurrentState = GameState.Fighting;
         _spawnTimer = 0f; // o primeiro lenhador já entra
+        OnEnemiesRemainingChanged?.Invoke(EnemiesRemaining);
     }
 
     private void CheckWaveProgress()
@@ -248,6 +247,9 @@ public class LevelManager : MonoBehaviour
         CurrentState = GameState.Resting;
         _stateTimer = timeToRest; // Usa o tempo que foi passado para ele
         _spawnedThisWave = 0;
+
+        // Mostra quantos lenhadores a próxima onda vai ter
+        OnEnemiesRemainingChanged?.Invoke(EnemiesRemaining);
     }
 
     // Calcula onde os lenhadores nascem: logo acima do topo da tela, para
@@ -286,6 +288,7 @@ public class LevelManager : MonoBehaviour
             enemy.Shooter.SetWave(_waveCount);
 
         _activeEnemies.Add(enemy);
+        OnEnemiesRemainingChanged?.Invoke(EnemiesRemaining);
         _spawnedThisWave++;
         _lastSpawnLane = lane;
 
@@ -434,6 +437,9 @@ public class LevelManager : MonoBehaviour
         int lastIndex = _activeEnemies.Count - 1;
         _activeEnemies[index] = _activeEnemies[lastIndex];
         _activeEnemies.RemoveAt(lastIndex);
+
+        // Morreu ou furou a defesa: um lenhador a menos na onda
+        OnEnemiesRemainingChanged?.Invoke(EnemiesRemaining);
     }
 
     private void HandleShooting()

@@ -79,6 +79,7 @@ public class HUDManager : MonoBehaviour
         {
             _levelManager.OnWaveChanged += UpdateWave;
             _levelManager.OnTimerUpdated += UpdateTimerUI;
+            _levelManager.OnEnemiesRemainingChanged += UpdateEnemiesRemainingUI;
         }
 
         if (_economyManager != null)
@@ -99,6 +100,7 @@ public class HUDManager : MonoBehaviour
         {
             _levelManager.OnWaveChanged -= UpdateWave;
             _levelManager.OnTimerUpdated -= UpdateTimerUI;
+            _levelManager.OnEnemiesRemainingChanged -= UpdateEnemiesRemainingUI;
         }
 
         if (_economyManager != null)
@@ -141,8 +143,15 @@ public class HUDManager : MonoBehaviour
             if (_waveText2.enabled)
                 _waveText2.enabled = false;
 
-            _timerText.text = $"{seconds.ToString().PadLeft(2, '0')}s";
+            // Durante a luta, _timerText mostra quantos lenhadores faltam
+            // (UpdateEnemiesRemainingUI), e não mais um relógio
         }
+    }
+
+    // Quantos lenhadores ainda faltam derrotar na onda (na tela + os que vão entrar)
+    private void UpdateEnemiesRemainingUI(int remaining)
+    {
+        _timerText.text = $"{LocalizationManager.Get("enemies_left")}{remaining}";
     }
     private void UpdateHealthUI(int currentHp, int maxHp)
     {

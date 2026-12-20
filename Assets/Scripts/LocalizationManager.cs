@@ -41,11 +41,12 @@ public static class LocalizationManager
     private static Dictionary<string, string[]> _dictionary = new Dictionary<string, string[]>
     {
         { "wave_prefix", new string[] { "Onda ", "Wave " } },
-        { "game_over",   new string[] { "Árvore Destruído!", "Tree Destroyed!" } },
+        { "game_over",   new string[] { "Árvore Destruída!", "Tree Destroyed!" } },
         { "battle_go_menu_btn",   new string[] { "Voltar ao Menu", "Return to Menu" } },
         { "battle_go_upgrade_btn",   new string[] { "Ir para Melhorias", "Go to Upgrades" } },
         { "battle_restart_btn",   new string[] { "Reiniciar", "Restart" } },
         { "get_ready_wave",   new string[] { "Prepare-se: ", "Get Ready: " } },
+        { "enemies_left",   new string[] { "Lenhadores: ", "Lumberjacks: " } },
         { "menu_play",   new string[] { "Jogar", "Play" } },
         { "menu_store",  new string[] { "Melhorias", "Upgrades" } },
         { "menu_back",   new string[] { "Voltar", "Back" } },
