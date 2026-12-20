@@ -15,8 +15,13 @@ public class Enemy : MonoBehaviour
     [SerializeField] private ParticleSystem _deathVFXPrefab;
     [SerializeField] private HealthDisplay _healthDisplay;
 
-    [Header("Variações Visuais (Lenhadores)")]
+    [Header("Variações Visuais e Caminhada (Lenhadores)")]
+    [Tooltip("Todos os quadros, tipo por tipo: os primeiros N são do 1º lenhador, os N seguintes do 2º, e assim por diante.")]
     [SerializeField] private Sprite[] _lumberjackSprites;
+    [Tooltip("Quantos quadros de caminhada cada tipo de lenhador tem (N). Use 1 se a lista tiver só imagens paradas.")]
+    [SerializeField] private int _framesPerLumberjack = 6;
+    [Tooltip("Quadros por segundo da caminhada na velocidade base. Acompanha o downgrade de velocidade.")]
+    [SerializeField] private float _walkFps = 8f;
 
     public event Action<Enemy> OnDied;
     public event Action<int, int> OnHealthChanged;
@@ -28,6 +33,11 @@ public class Enemy : MonoBehaviour
 
     private int _currentHp;
 
+    // Caminhada: qual tipo de lenhador foi sorteado e em que ponto da animação está
+    private int _variantFirstFrame;
+    private int _variantFrameCount;
+    private float _walkAnimTime;
+
     private void Awake()
     {
         Shooter = GetComponent<Shooter>();
@@ -35,17 +45,40 @@ public class Enemy : MonoBehaviour
 
     private void OnEnable()
     {
-        // 1. Verifica se você lembrou de colocar as imagens na lista
-        if (_lumberjackSprites.Length > 0 && _spriteRenderer != null)
+        if (_lumberjackSprites == null || _lumberjackSprites.Length == 0 || _spriteRenderer == null)
         {
-            // 2. Sorteia um número de 0 até o tamanho da lista (ex: de 0 a 2)
-            int randomIndex = UnityEngine.Random.Range(0, _lumberjackSprites.Length);
-
-            // 3. Veste o inimigo com a imagem sorteada!
-            _spriteRenderer.sprite = _lumberjackSprites[randomIndex];
+            _variantFrameCount = 0;
+            return;
         }
 
-        // ... resto do seu código de OnEnable (se houver) ...
+        // Sorteia um dos tipos de lenhador (cada tipo = um bloco de N quadros)
+        int frames = Mathf.Clamp(_framesPerLumberjack, 1, _lumberjackSprites.Length);
+        int variants = _lumberjackSprites.Length / frames;
+        int variant = UnityEngine.Random.Range(0, variants);
+
+        _variantFirstFrame = variant * frames;
+        _variantFrameCount = frames;
+
+        // Cada lenhador começa num quadro diferente, para não andarem todos sincronizados
+        _walkAnimTime = UnityEngine.Random.Range(0f, frames);
+        _spriteRenderer.sprite = _lumberjackSprites[_variantFirstFrame + (int)_walkAnimTime];
+    }
+
+    private void Update()
+    {
+        if (_variantFrameCount <= 1) return;
+
+        // A animação acompanha a velocidade de caminhada (downgrade da loja),
+        // para os pés não "patinarem" no chão
+        float speedFactor = 1f;
+        if (UpgradeManager.Instance != null)
+            speedFactor = UpgradeManager.Instance.GetLumberjackSpeedMultiplier();
+
+        _walkAnimTime += Time.deltaTime * _walkFps * speedFactor;
+        if (_walkAnimTime >= _variantFrameCount) _walkAnimTime -= _variantFrameCount;
+
+        int frame = Mathf.Min((int)_walkAnimTime, _variantFrameCount - 1);
+        _spriteRenderer.sprite = _lumberjackSprites[_variantFirstFrame + frame];
     }
 
     // Chamado pelo LevelManager quando uma onda começar

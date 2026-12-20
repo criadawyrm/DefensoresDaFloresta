@@ -24,8 +24,14 @@ public class LevelManager : MonoBehaviour
     [SerializeField] private float _spawnStartY = 4f;
     [SerializeField] private float _spacingX = 2.5f;
     [SerializeField] private float _spacingY = 1.2f;
-    [SerializeField] private float _moveDownDistance = 2.4f;
+    [Tooltip("Linha de defesa: quando um lenhador chega aqui, a árvore toma dano. Calculada no Start a partir da posição do Pajé.")]
     [SerializeField] private float _criticalYThreshold = -2f;
+
+    [Header("Lenhadores andando")]
+    [Tooltip("Velocidade de caminhada dos lenhadores (unidades por segundo). O downgrade da loja reduz esse valor.")]
+    [SerializeField] private float _enemyWalkSpeed = 0.25f;
+    [Tooltip("Distância acima do centro do Pajé em que o lenhador 'encosta' nele.")]
+    [SerializeField] private float _defenseLineOffset = 0.5f;
 
     [Tooltip("Dano na árvore quando um lenhador passa pela defesa e chega lá embaixo. Valor fixo, para o upgrade Vida da Árvore ajudar a resistir.")]
     [SerializeField] private int _enemyReachTreeDamage = 2;
@@ -86,7 +92,12 @@ public class LevelManager : MonoBehaviour
 
         OnWaveChanged?.Invoke(_waveCount);
 
-        if (_tree != null)
+        // A linha de defesa é onde o Pajé está: lenhador que chega nele furou a
+        // defesa. (Antes era logo acima da árvore, bem abaixo do Pajé, então os
+        // lenhadores passavam pelo Pajé e nada acontecia.)
+        if (ShieldController.Instance != null)
+            _criticalYThreshold = ShieldController.Instance.transform.position.y + _defenseLineOffset;
+        else if (_tree != null)
             _criticalYThreshold = _tree.transform.position.y + 1f;
 
         // Verifica se o tutorial já foi feito
@@ -120,9 +131,11 @@ public class LevelManager : MonoBehaviour
 
         HandleTimers();
 
-        // Só atiram se o jogo estiver rodando (não no respiro)
+        // Só andam e atiram se o jogo estiver rodando (não no respiro)
         if (CurrentState == GameState.Fighting)
         {
+            MoveEnemies();
+            if (CurrentState != GameState.Fighting) return; // onda acabou ou game over
             HandleShooting();
         }
     }
@@ -159,11 +172,10 @@ public class LevelManager : MonoBehaviour
         }
         else if (CurrentState == GameState.Fighting)
         {
+            // A cada _batchTimeLimit segundos chega um novo lote de lenhadores
+            // (a caminhada agora é contínua, em MoveEnemies)
             if (_stateTimer <= 0f)
             {
-                MoveEnemiesDown();
-                if (CurrentState != GameState.Fighting) return;
-
                 if (_spawnedThisWave < _totalEnemiesPerWave)
                 {
                     LogDebug($"Spawn próximo lote — spawnados: {_spawnedThisWave}/{_totalEnemiesPerWave}");
@@ -284,45 +296,59 @@ public class LevelManager : MonoBehaviour
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
-    private void MoveEnemiesDown()
+    // Velocidade atual de caminhada, já com o downgrade da loja
+    public float CurrentEnemyWalkSpeed
+    {
+        get
+        {
+            float speed = _enemyWalkSpeed;
+            if (UpgradeManager.Instance != null)
+                speed *= UpgradeManager.Instance.GetLumberjackSpeedMultiplier();
+            return speed;
+        }
+    }
+
+    // Lenhadores descem andando sem parar, todo frame
+    private void MoveEnemies()
     {
         if (_activeEnemies.Count == 0) return;
 
-        // Downgrade "Velocidade do Lenhador" comprado na loja: encurta o passo.
-        // (Quando os lenhadores passarem a andar continuamente, o mesmo
-        // multiplicador vai reduzir a velocidade de caminhada.)
-        float moveDistance = _moveDownDistance;
-        if (UpgradeManager.Instance != null)
-            moveDistance *= UpgradeManager.Instance.GetLumberjackSpeedMultiplier();
+        float step = CurrentEnemyWalkSpeed * Time.deltaTime;
 
         for (int i = _activeEnemies.Count - 1; i >= 0; i--)
         {
+            // A lista pode encolher dentro do loop (fim de onda)
+            if (i >= _activeEnemies.Count) continue;
+
             Enemy enemy = _activeEnemies[i];
-            float newY = enemy.transform.position.y - moveDistance;
+            Vector3 pos = enemy.transform.position;
+            pos.y -= step;
+            enemy.transform.position = pos;
 
-            if (newY <= _criticalYThreshold)
+            if (pos.y <= _criticalYThreshold)
             {
-                // Lenhador furou a defesa: dano forte na árvore (um machado tira 1)
-                if (_tree != null) _tree.TakeDamage(_enemyReachTreeDamage);
+                EnemyReachedDefenseLine(i);
 
-                // Cancela qualquer animação rodando neste inimigo
-                enemy.transform.DOKill();
-
-                RemoveActiveEnemyAt(i);
-                _enemyPool.Release(enemy);
-
-                // ATENÇÃO: isso pode mudar CurrentState (fim de onda) — ver
-                // comentário em HandleTimers() sobre o motivo do guard-clause lá.
-                CheckWaveProgress();
-            }
-            else
-            {
-                // Só inicia o Tween se ele não for removido no bloco acima
-                enemy.transform.DOMoveY(newY, 0.5f)
-                     .SetEase(Ease.OutBounce)
-                     .SetLink(enemy.gameObject);
+                // Pode ter acabado a onda ou dado game over (árvore morreu)
+                if (CurrentState != GameState.Fighting) return;
             }
         }
+    }
+
+    private void EnemyReachedDefenseLine(int index)
+    {
+        Enemy enemy = _activeEnemies[index];
+
+        // Lenhador furou a defesa: dano forte na árvore (um machado tira 1)
+        if (_tree != null) _tree.TakeDamage(_enemyReachTreeDamage);
+
+        // Cancela qualquer animação rodando neste inimigo
+        enemy.transform.DOKill();
+
+        RemoveActiveEnemyAt(index);
+        _enemyPool.Release(enemy);
+
+        CheckWaveProgress();
     }
 
     // Remoção O(1): troca pelo último elemento em vez de fazer shift da lista
