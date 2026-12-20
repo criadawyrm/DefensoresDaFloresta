@@ -26,21 +26,19 @@ public class LevelManager : MonoBehaviour
     [Tooltip("Distância entre as trilhas (as 3 trilhas ficam em -X, 0 e +X).")]
     [SerializeField] private float _spacingX = 2.5f;
 
-    [Header("Aparição Contínua")]
-    [Tooltip("Segundos entre um lenhador e o próximo na onda 1.")]
-    [SerializeField] private float _spawnInterval = 1.6f;
-    [Tooltip("Quanto o intervalo diminui a cada onda (segundos).")]
-    [SerializeField] private float _spawnIntervalReductionPerWave = 0.04f;
-    [Tooltip("Intervalo mínimo entre lenhadores, para a tela não lotar.")]
-    [SerializeField] private float _minSpawnInterval = 0.7f;
+    [Header("Aparição em Fileiras (1 lenhador por trilha)")]
+    [Tooltip("Distância vertical entre uma fileira e a próxima na onda 1. Use pelo menos a altura de um lenhador, para não se sobreporem.")]
+    [SerializeField] private float _rowSpacing = 2.2f;
+    [Tooltip("Quanto a distância entre fileiras diminui a cada onda.")]
+    [SerializeField] private float _rowSpacingReductionPerWave = 0.05f;
+    [Tooltip("Distância mínima entre fileiras.")]
+    [SerializeField] private float _minRowSpacing = 1.8f;
     [Tooltip("Quanto acima do topo da tela o lenhador nasce (para entrar andando).")]
     [SerializeField] private float _spawnAboveScreen = 1.2f;
     [Tooltip("Enquanto o lenhador ainda não apareceu inteiro na tela, anda X vezes mais rápido (entrada rápida).")]
     [SerializeField] private float _entrySpeedMultiplier = 8f;
     [Tooltip("Quanto abaixo do topo da tela o centro do lenhador precisa estar para contar como 'visível' (mais ou menos metade da altura dele).")]
     [SerializeField] private float _visibleMargin = 1.2f;
-    [Tooltip("Distância vertical mínima entre dois lenhadores na mesma trilha.")]
-    [SerializeField] private float _minGapSameLane = 1.6f;
     [Tooltip("Linha de defesa: quando um lenhador chega aqui, a árvore toma dano. Calculada no Start a partir da posição do Pajé.")]
     [SerializeField] private float _criticalYThreshold = -2f;
 
@@ -82,14 +80,14 @@ public class LevelManager : MonoBehaviour
     private int _spawnedThisWave = 0;
 
     private float _stateTimer; // Respiro: tempo até a onda. Luta: tempo até o último lenhador entrar
-    private float _spawnTimer; // Tempo até o próximo lenhador aparecer
+    private float _spawnTimer; // Tempo até a próxima fileira aparecer
     private float _allyTimer;
     private float _enemyTimer;
 
     private float _spawnY;        // Um pouco acima do topo da tela
     private float _screenTopY;    // Topo visível: lenhador acima disso ainda não arremessa
-    private int _lastSpawnLane = -1;
-    private static readonly int[] LaneOrder = { 0, 1, 2 };
+    private const int LaneCount = 3;
+    private static readonly List<int> _laneBuffer = new List<int>(LaneCount);
 
     string _menuSceneName = "MenuScene";
 
@@ -206,25 +204,32 @@ public class LevelManager : MonoBehaviour
         }
         else if (CurrentState == GameState.Fighting)
         {
-            // Aparição contínua: um lenhador por vez, descendo do topo da tela
+            // Fileiras: um lenhador em cada trilha, descendo lado a lado
             if (_spawnedThisWave < _totalEnemiesPerWave)
             {
                 _spawnTimer -= Time.deltaTime;
-                if (_spawnTimer <= 0f && TrySpawnEnemy())
+                if (_spawnTimer <= 0f)
                 {
-                    _spawnTimer = CurrentSpawnInterval;
+                    SpawnRow();
+                    _spawnTimer = CurrentRowInterval;
                 }
             }
         }
     }
 
-    private float CurrentSpawnInterval =>
-        Mathf.Max(_minSpawnInterval, _spawnInterval - (_waveCount - 1) * _spawnIntervalReductionPerWave);
+    // O intervalo sai da distância entre fileiras dividida pela velocidade de
+    // caminhada. Assim o espaçamento na tela fica igual mesmo quando a
+    // velocidade muda (ex.: downgrade comprado na loja).
+    private float CurrentRowSpacing =>
+        Mathf.Max(_minRowSpacing, _rowSpacing - (_waveCount - 1) * _rowSpacingReductionPerWave);
+
+    private float CurrentRowInterval =>
+        CurrentRowSpacing / Mathf.Max(0.01f, CurrentEnemyWalkSpeed);
 
     private void StartSpawningWave()
     {
         CurrentState = GameState.Fighting;
-        _spawnTimer = 0f; // o primeiro lenhador já entra
+        _spawnTimer = 0f; // a primeira fileira já entra
         OnEnemiesRemainingChanged?.Invoke(EnemiesRemaining);
     }
 
@@ -235,7 +240,7 @@ public class LevelManager : MonoBehaviour
         {
             if (_spawnedThisWave < _totalEnemiesPerWave)
             {
-                // RECOMPENSA: limpou a tela! O próximo lenhador já entra,
+                // RECOMPENSA: limpou a tela! A próxima fileira já entra,
                 // para manter o ritmo.
                 _spawnTimer = 0f;
             }
@@ -279,13 +284,25 @@ public class LevelManager : MonoBehaviour
         }
     }
 
-    // Faz UM lenhador aparecer numa trilha sorteada. Retorna false se todas as
-    // trilhas estão ocupadas no topo (aí tenta de novo no próximo frame).
-    private bool TrySpawnEnemy()
+    // Faz uma fileira aparecer: um lenhador em cada trilha. Se faltar menos de
+    // 3 para fechar a onda, sorteia quais trilhas recebem os últimos.
+    private void SpawnRow()
     {
-        int lane = PickFreeLane();
-        if (lane < 0) return false;
+        int toSpawn = Mathf.Min(LaneCount, _totalEnemiesPerWave - _spawnedThisWave);
 
+        _laneBuffer.Clear();
+        for (int lane = 0; lane < LaneCount; lane++) _laneBuffer.Add(lane);
+        while (_laneBuffer.Count > toSpawn)
+            _laneBuffer.RemoveAt(UnityEngine.Random.Range(0, _laneBuffer.Count));
+
+        foreach (int lane in _laneBuffer)
+            SpawnEnemyInLane(lane);
+
+        LogDebug($"Fileira com {toSpawn} — {_spawnedThisWave}/{_totalEnemiesPerWave}");
+    }
+
+    private void SpawnEnemyInLane(int lane)
+    {
         Enemy enemy = _enemyPool.Get();
         enemy.transform.position = new Vector2((lane - 1) * _spacingX, _spawnY);
 
@@ -298,45 +315,8 @@ public class LevelManager : MonoBehaviour
             enemy.Shooter.SetWave(_waveCount);
 
         _activeEnemies.Add(enemy);
-        OnEnemiesRemainingChanged?.Invoke(EnemiesRemaining);
         _spawnedThisWave++;
-        _lastSpawnLane = lane;
-
-        LogDebug($"Lenhador na trilha {lane} — {_spawnedThisWave}/{_totalEnemiesPerWave}");
-        return true;
-    }
-
-    // Sorteia uma trilha livre, evitando repetir a última (fica mais variado)
-    // e evitando nascer em cima de outro lenhador que acabou de entrar.
-    private int PickFreeLane()
-    {
-        // Embaralha a ordem das trilhas
-        for (int i = LaneOrder.Length - 1; i > 0; i--)
-        {
-            int j = UnityEngine.Random.Range(0, i + 1);
-            (LaneOrder[i], LaneOrder[j]) = (LaneOrder[j], LaneOrder[i]);
-        }
-
-        int fallback = -1;
-        foreach (int lane in LaneOrder)
-        {
-            if (!IsLaneFree(lane)) continue;
-            if (lane != _lastSpawnLane) return lane;
-            fallback = lane; // só a última trilha está livre: usa ela mesmo
-        }
-        return fallback;
-    }
-
-    private bool IsLaneFree(int lane)
-    {
-        float laneX = (lane - 1) * _spacingX;
-        foreach (Enemy e in _activeEnemies)
-        {
-            Vector3 p = e.transform.position;
-            if (Mathf.Abs(p.x - laneX) < 0.1f && _spawnY - p.y < _minGapSameLane)
-                return false;
-        }
-        return true;
+        OnEnemiesRemainingChanged?.Invoke(EnemiesRemaining);
     }
 
     private void HandleEnemyDeath(Enemy deadEnemy)
