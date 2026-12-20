@@ -54,7 +54,12 @@ public class LevelManager : MonoBehaviour
     [Header("Wave Tactics")]
     [SerializeField] private int _totalEnemiesPerWave = 18;
     [SerializeField] private float _initialRestDuration = 3f; // Tempo antes da Onda 1
-    [SerializeField] private float _restDuration = 5f;        // Respiro entre as próximas ondas
+
+    [Header("Ondas Contínuas")]
+    [Tooltip("Quando uma onda termina de entrar, a próxima começa sem pausa. Este é o alívio: quantas fileiras de intervalo extra antes da primeira fileira da nova onda.")]
+    [SerializeField] private float _waveBreatherRows = 1f;
+    [Tooltip("Quanto tempo o aviso 'Onda X' fica na tela (segundos).")]
+    [SerializeField] private float _waveBannerDuration = 2f;
 
     [Header("Combat Timers")]
     [SerializeField] private float _allyFireRate = 1.2f;
@@ -67,10 +72,10 @@ public class LevelManager : MonoBehaviour
     // Eventos para o HUDManager atualizar a tela
     public event Action<int> OnWaveChanged;
     public event Action<float> OnTimerUpdated;
-    // Quantos lenhadores ainda faltam derrotar na onda (na tela + que ainda vão entrar)
+    // Quantos lenhadores ainda vão entrar antes da próxima onda começar
     public event Action<int> OnEnemiesRemainingChanged;
 
-    public int EnemiesRemaining => (_totalEnemiesPerWave - _spawnedThisWave) + _activeEnemies.Count;
+    public int EnemiesRemaining => _totalEnemiesPerWave - _spawnedThisWave;
 
     private IObjectPool<Enemy> _enemyPool;
     private List<Enemy> _activeEnemies = new List<Enemy>();
@@ -204,15 +209,17 @@ public class LevelManager : MonoBehaviour
         }
         else if (CurrentState == GameState.Fighting)
         {
-            // Fileiras: um lenhador em cada trilha, descendo lado a lado
-            if (_spawnedThisWave < _totalEnemiesPerWave)
+            // Fileiras: um lenhador em cada trilha, descendo lado a lado.
+            // Ondas contínuas: quando a onda termina de entrar, a próxima
+            // começa na hora, sem esperar a tela ficar vazia.
+            _spawnTimer -= Time.deltaTime;
+            if (_spawnTimer <= 0f)
             {
-                _spawnTimer -= Time.deltaTime;
-                if (_spawnTimer <= 0f)
-                {
-                    SpawnRow();
-                    _spawnTimer = CurrentRowInterval;
-                }
+                SpawnRow();
+                _spawnTimer = CurrentRowInterval;
+
+                if (_spawnedThisWave >= _totalEnemiesPerWave)
+                    AdvanceWave();
             }
         }
     }
@@ -233,28 +240,25 @@ public class LevelManager : MonoBehaviour
         OnEnemiesRemainingChanged?.Invoke(EnemiesRemaining);
     }
 
+    // Começa a próxima onda sem pausa: sobe a dificuldade, mostra o aviso
+    // "Onda X" e dá um pequeno alívio antes da primeira fileira nova.
+    private void AdvanceWave()
+    {
+        _waveCount++;
+        _spawnedThisWave = 0;
+        _spawnTimer += CurrentRowInterval * _waveBreatherRows;
+
+        OnWaveChanged?.Invoke(_waveCount);
+        if (_HUDManager != null) _HUDManager.MostrarAvisoOnda(_waveBannerDuration);
+        OnEnemiesRemainingChanged?.Invoke(EnemiesRemaining);
+    }
+
     private void CheckWaveProgress()
     {
-        // Se a tela estiver 100% limpa...
-        if (_activeEnemies.Count == 0)
-        {
-            if (_spawnedThisWave < _totalEnemiesPerWave)
-            {
-                // RECOMPENSA: limpou a tela! A próxima fileira já entra,
-                // para manter o ritmo.
-                _spawnTimer = 0f;
-            }
-            else
-            {
-                // Já nasceram todos e todos morreram. Fim da onda!
-         
-                _HUDManager.OndaFinalizada();
-
-                _waveCount++;
-                OnWaveChanged?.Invoke(_waveCount);
-                StartRestPeriod(_restDuration);
-            }
-        }
+        // RECOMPENSA: limpou a tela! A próxima fileira já entra, para manter
+        // o ritmo.
+        if (CurrentState == GameState.Fighting && _activeEnemies.Count == 0)
+            _spawnTimer = 0f;
     }
 
     private void StartRestPeriod(float timeToRest)
@@ -263,7 +267,7 @@ public class LevelManager : MonoBehaviour
         _stateTimer = timeToRest; // Usa o tempo que foi passado para ele
         _spawnedThisWave = 0;
 
-        // Mostra quantos lenhadores a próxima onda vai ter
+        // Mostra quantos lenhadores a primeira onda vai ter
         OnEnemiesRemainingChanged?.Invoke(EnemiesRemaining);
     }
 
@@ -430,9 +434,6 @@ public class LevelManager : MonoBehaviour
         int lastIndex = _activeEnemies.Count - 1;
         _activeEnemies[index] = _activeEnemies[lastIndex];
         _activeEnemies.RemoveAt(lastIndex);
-
-        // Morreu ou furou a defesa: um lenhador a menos na onda
-        OnEnemiesRemainingChanged?.Invoke(EnemiesRemaining);
     }
 
     private void HandleShooting()

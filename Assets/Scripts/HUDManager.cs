@@ -52,6 +52,16 @@ public class HUDManager : MonoBehaviour
         _statusJogo = Enums.Statusjogo.OndaIniciada;
     }
 
+    // Ondas contínuas: mostra "Onda X" por alguns segundos sem parar o jogo
+    private float _waveBannerUntil;
+
+    public void MostrarAvisoOnda(float duracao)
+    {
+        _waveBannerUntil = Time.time + duracao;
+        if (_waveText2 != null) _waveText2.enabled = true;
+        if (_timerText2 != null) _timerText2.enabled = false;
+    }
+
     public void OndaFinalizada()
     {
         _statusJogo = Enums.Statusjogo.OndaFinalizada;
@@ -144,7 +154,8 @@ public class HUDManager : MonoBehaviour
             if (_timerText2.enabled)
                 _timerText2.enabled = false;
 
-            if (_waveText2.enabled)
+            // O aviso "Onda X" fica visível até o tempo dele acabar
+            if (_waveText2.enabled && Time.time >= _waveBannerUntil)
                 _waveText2.enabled = false;
 
             // Durante a luta, _timerText mostra quantos lenhadores faltam
@@ -152,10 +163,10 @@ public class HUDManager : MonoBehaviour
         }
     }
 
-    // Quantos lenhadores ainda faltam derrotar na onda (na tela + os que vão entrar)
+    // Quantos lenhadores ainda vão entrar antes da próxima onda
     private void UpdateEnemiesRemainingUI(int remaining)
     {
-        _timerText.text = $"{LocalizationManager.Get("enemies_left")}{remaining}";
+        _timerText.text = $"{LocalizationManager.Get("next_wave_in")}{remaining}";
     }
     private void UpdateHealthUI(int currentHp, int maxHp)
     {

@@ -47,6 +47,7 @@ public static class LocalizationManager
         { "battle_restart_btn",   new string[] { "Reiniciar", "Restart" } },
         { "get_ready_wave",   new string[] { "Prepare-se: ", "Get Ready: " } },
         { "enemies_left",   new string[] { "Lenhadores: ", "Lumberjacks: " } },
+        { "next_wave_in",   new string[] { "Próxima onda: ", "Next wave: " } },
         { "menu_play",   new string[] { "Jogar", "Play" } },
         { "menu_store",  new string[] { "Melhorias", "Upgrades" } },
         { "menu_back",   new string[] { "Voltar", "Back" } },
