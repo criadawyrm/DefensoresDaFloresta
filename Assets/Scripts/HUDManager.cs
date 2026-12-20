@@ -69,6 +69,10 @@ public class HUDManager : MonoBehaviour
 
     private void OnEnable()
     {
+        // Rede de segurança: acha a árvore se ela não foi ligada no Inspector
+        if (_tree == null)
+            _tree = FindFirstObjectByType<Tree>();
+
         if (_tree != null)
         {
             _tree.OnHealthChanged += UpdateHealthUI;

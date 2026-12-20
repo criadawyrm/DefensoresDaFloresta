@@ -34,7 +34,11 @@ public class LevelManager : MonoBehaviour
     [Tooltip("Intervalo mínimo entre lenhadores, para a tela não lotar.")]
     [SerializeField] private float _minSpawnInterval = 0.7f;
     [Tooltip("Quanto acima do topo da tela o lenhador nasce (para entrar andando).")]
-    [SerializeField] private float _spawnAboveScreen = 1.5f;
+    [SerializeField] private float _spawnAboveScreen = 1.2f;
+    [Tooltip("Enquanto o lenhador ainda não apareceu inteiro na tela, anda X vezes mais rápido (entrada rápida).")]
+    [SerializeField] private float _entrySpeedMultiplier = 8f;
+    [Tooltip("Quanto abaixo do topo da tela o centro do lenhador precisa estar para contar como 'visível' (mais ou menos metade da altura dele).")]
+    [SerializeField] private float _visibleMargin = 1.2f;
     [Tooltip("Distância vertical mínima entre dois lenhadores na mesma trilha.")]
     [SerializeField] private float _minGapSameLane = 1.6f;
     [Tooltip("Linha de defesa: quando um lenhador chega aqui, a árvore toma dano. Calculada no Start a partir da posição do Pajé.")]
@@ -91,6 +95,12 @@ public class LevelManager : MonoBehaviour
 
     private void Awake()
     {
+        // Rede de segurança: se a árvore não foi arrastada no Inspector, acha
+        // sozinha. (Na cena ela estava vazia, e por isso a árvore nunca tomava
+        // dano quando um lenhador chegava ao Pajé.)
+        if (_tree == null)
+            _tree = FindFirstObjectByType<Tree>();
+
         _enemyPool = new ObjectPool<Enemy>(
             createFunc: () => {
                 Enemy enemy = Instantiate(_minotaurPrefab, transform);
@@ -387,6 +397,7 @@ public class LevelManager : MonoBehaviour
         if (_activeEnemies.Count == 0) return;
 
         float step = CurrentEnemyWalkSpeed * Time.deltaTime;
+        float visibleY = _screenTopY - _visibleMargin;
 
         for (int i = _activeEnemies.Count - 1; i >= 0; i--)
         {
@@ -395,7 +406,9 @@ public class LevelManager : MonoBehaviour
 
             Enemy enemy = _activeEnemies[i];
             Vector3 pos = enemy.transform.position;
-            pos.y -= step;
+            // Entrada rápida: enquanto ainda está saindo do topo da tela, desce
+            // bem mais rápido, para não demorar a aparecer
+            pos.y -= pos.y > visibleY ? step * _entrySpeedMultiplier : step;
             enemy.transform.position = pos;
 
             if (pos.y <= _criticalYThreshold)
@@ -453,11 +466,20 @@ public class LevelManager : MonoBehaviour
         _allyTimer += Time.deltaTime;
         if (_allyTimer >= allyFireInterval)
         {
-            _allyTimer = 0f;
+            // Cada arqueiro só atira se houver um lenhador visível na trilha
+            // dele (a flecha sobe reto). Sem alvo, fica pronto e atira assim
+            // que um lenhador aparecer.
+            bool anyFired = false;
             foreach (var archer in _allyArchers)
             {
-                if (archer != null) archer.Fire();
+                if (archer == null) continue;
+                if (!HasVisibleEnemyInLane(archer.transform.position.x)) continue;
+
+                archer.Fire();
+                anyFired = true;
             }
+
+            _allyTimer = anyFired ? 0f : allyFireInterval;
         }
 
         // Inimigos atiram aleatoriamente (gera a pressão)
@@ -492,9 +514,21 @@ public class LevelManager : MonoBehaviour
         for (int k = 0; k < count; k++)
         {
             Enemy e = _activeEnemies[(start + k) % count];
-            if (e.transform.position.y < _screenTopY - 0.5f) return e;
+            if (e.transform.position.y < _screenTopY - _visibleMargin) return e;
         }
         return null;
+    }
+
+    private bool HasVisibleEnemyInLane(float laneX)
+    {
+        float visibleY = _screenTopY - _visibleMargin;
+        float halfLane = _spacingX * 0.5f;
+        foreach (Enemy e in _activeEnemies)
+        {
+            Vector3 p = e.transform.position;
+            if (p.y < visibleY && Mathf.Abs(p.x - laneX) < halfLane) return true;
+        }
+        return false;
     }
 
     public void ActivateFireArrow()
