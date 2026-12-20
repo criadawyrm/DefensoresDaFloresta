@@ -157,6 +157,25 @@ public class UpgradeManager : MonoBehaviour
     {
         return 5f + ((ArrowSpeedLevel - 1) * 1);
     }
+
+    // --- CADÊNCIA DE TIRO (também vem do upgrade Velocidade da Flecha) ---
+    // Cada nível deixa o intervalo entre tiros 7% menor, até no mínimo 40%
+    // do intervalo base. Ex. com base 1.2s: nível 2 = 1.12s, nível 5 = 0.90s,
+    // nível 10 = 0.62s, limite = 0.48s.
+    private const float FireIntervalFactorPerLevel = 0.93f;
+    private const float MinFireIntervalMultiplier = 0.4f;
+
+    // Multiplica o intervalo base entre tiros (1 = sem upgrade, menor = mais rápido)
+    public float GetArcherFireIntervalMultiplier()
+    {
+        return Mathf.Max(MinFireIntervalMultiplier, Mathf.Pow(FireIntervalFactorPerLevel, ArrowSpeedLevel - 1));
+    }
+
+    // Quantas vezes mais rápido o arqueiro atira (usado para acelerar a animação)
+    public float GetArcherAttackSpeedMultiplier()
+    {
+        return 1f / GetArcherFireIntervalMultiplier();
+    }
     // --- DOWNGRADES (efeito nos inimigos) ---
     // Cada nível de downgrade reduz 5% da velocidade, até no máximo 50% de redução.
     // Nível 1 = 100% (sem redução), nível 2 = 95%, nível 3 = 90%...

@@ -17,7 +17,10 @@ public class Shooter : MonoBehaviour
     [Header("Animation")]
     [SerializeField] private string _attackAnimationState = "AnimacaoArqueiro";
     [SerializeField] private bool _useAnimationEvent = true;
+    [Tooltip("Velocidade base da animação de ataque, sem upgrades. O upgrade Velocidade da Flecha multiplica este valor.")]
     [SerializeField] private float _animationSpeed = 1f;
+    [Tooltip("Parâmetro Float do Animator usado como Speed Multiplier do estado de ataque. Se não existir, usa Animator.speed.")]
+    [SerializeField] private string _attackSpeedParameter = "AttackSpeed";
 
     private Animator _animator;
     private int _waveCount = 1;
@@ -34,6 +37,46 @@ public class Shooter : MonoBehaviour
         {
             _animator = GetComponentInChildren<Animator>();
         }
+    }
+
+    private void Start()
+    {
+        ApplyAttackAnimationSpeed();
+    }
+
+    // A animação acelera na MESMA proporção que a cadência de tiro. Como a flecha
+    // nasce pelo Animation Event, ela continua saindo no quadro exato da corda
+    // solta, e a animação sempre termina antes do próximo disparo.
+    public void ApplyAttackAnimationSpeed()
+    {
+        if (_isEnemy || _animator == null) return;
+
+        float speed = _animationSpeed;
+        if (UpgradeManager.Instance != null)
+            speed *= UpgradeManager.Instance.GetArcherAttackSpeedMultiplier();
+
+        if (HasFloatParameter(_attackSpeedParameter))
+        {
+            // Acelera só o estado de ataque (o idle continua no ritmo normal)
+            _animator.SetFloat(_attackSpeedParameter, speed);
+        }
+        else
+        {
+            // Fallback: controller sem o parâmetro, acelera o Animator inteiro
+            _animator.speed = speed;
+        }
+    }
+
+    private bool HasFloatParameter(string parameterName)
+    {
+        if (string.IsNullOrEmpty(parameterName)) return false;
+
+        foreach (AnimatorControllerParameter p in _animator.parameters)
+        {
+            if (p.type == AnimatorControllerParameterType.Float && p.name == parameterName)
+                return true;
+        }
+        return false;
     }
 
     public void SetWave(int wave)

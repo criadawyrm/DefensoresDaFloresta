@@ -342,9 +342,14 @@ public class LevelManager : MonoBehaviour
 
     private void HandleShooting()
     {
-        // Aliados atiram em sincronia
+        // Aliados atiram em sincronia. O intervalo base (_allyFireRate) diminui
+        // com o upgrade Velocidade da Flecha.
+        float allyFireInterval = _allyFireRate;
+        if (UpgradeManager.Instance != null)
+            allyFireInterval *= UpgradeManager.Instance.GetArcherFireIntervalMultiplier();
+
         _allyTimer += Time.deltaTime;
-        if (_allyTimer >= _allyFireRate)
+        if (_allyTimer >= allyFireInterval)
         {
             _allyTimer = 0f;
             foreach (var archer in _allyArchers)
