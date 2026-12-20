@@ -14,6 +14,9 @@ public class SaveManager : MonoBehaviour
         if (Instance == null)
         {
             Instance = this;
+            // DontDestroyOnLoad só funciona em objetos na raiz da cena. Se o
+            // SaveManager estiver dentro de outro objeto, ele é tirado de lá.
+            transform.SetParent(null);
             DontDestroyOnLoad(gameObject); // Não destrói ao mudar de cena
             CarregarJogo(); // Carrega os dados assim que o jogo abre
         }

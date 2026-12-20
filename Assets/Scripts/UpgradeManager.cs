@@ -34,6 +34,7 @@ public class UpgradeManager : MonoBehaviour
         if (Instance == null)
         {
             Instance = this;
+            transform.SetParent(null); // DontDestroyOnLoad exige objeto na raiz
             DontDestroyOnLoad(gameObject); // Mantém vivo entre as cenas
             
             if (SaveManager.Instance != null)

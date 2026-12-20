@@ -407,12 +407,12 @@ SpriteRenderer:
   m_SortingLayerID: -1989051313
   m_SortingLayer: 2
   m_SortingOrder: 0
-  m_Sprite: {fileID: 21300000, guid: 940d7def32114464faf5e560a3ca1691, type: 3}
+  m_Sprite: {fileID: 2130002000, guid: 8f2e4b6a1c3d4e5f9a0b7c6d5e4f3a21, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 1.37}
+  m_Size: {x: 1.7142857, y: 1.5314286}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -534,5 +534,7 @@ MonoBehaviour:
   _deathVFXPrefab: {fileID: 2426739128839505050, guid: c3704ab2a4c50994c8b76d7ea76d651a, type: 3}
   _healthDisplay: {fileID: 2724579950919365981}
   _lumberjackSprites:
-  - {fileID: 21300000, guid: 940d7def32114464faf5e560a3ca1691, type: 3}
-  - {fileID: 21300000, guid: afcf44cfb7904924b8a554549418d23c, type: 3}
+  - {fileID: 2130002000, guid: 8f2e4b6a1c3d4e5f9a0b7c6d5e4f3a21, type: 3}
+  - {fileID: 2130002006, guid: 8f2e4b6a1c3d4e5f9a0b7c6d5e4f3a21, type: 3}
+  - {fileID: 2130002012, guid: 8f2e4b6a1c3d4e5f9a0b7c6d5e4f3a21, type: 3}
+  - {fileID: 2130002018, guid: 8f2e4b6a1c3d4e5f9a0b7c6d5e4f3a21, type: 3}

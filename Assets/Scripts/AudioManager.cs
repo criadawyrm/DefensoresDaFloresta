@@ -28,6 +28,7 @@ public class AudioManager : MonoBehaviour
         Instance = this;
 
         // Faz o AudioManager sobreviver à troca de cenas!
+        transform.SetParent(null); // DontDestroyOnLoad exige objeto na raiz
         DontDestroyOnLoad(gameObject);
     }
 
