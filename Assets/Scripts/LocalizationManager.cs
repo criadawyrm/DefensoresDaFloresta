@@ -67,8 +67,10 @@ public static class LocalizationManager
         { "settings_give_up_btn",   new string[] { "Desistir", "Give Up" } }, // Ajustado para Title Case
         { "settings_restart_btn",   new string[] { "Reiniciar", "Restart" } },
 
+        { "tutorial_speaker_archer", new string[] { "Arqueiro", "Archer" } },
+        { "tutorial_speaker_paje",   new string[] { "Pajé", "Shaman" } },
         { "tutorial_conversation0",   new string[] { "Pajé! Os lenhadores retornaram para derrubar nossa árvore sagrada!!!", "Shaman! The lumberjacks have returned to cut down our sacred tree!!!" } },
-        { "tutorial_conversation1",   new string[] { "Não se preocupem. Até hoje enfretamos essa ameaça, e não será hoje que eles irão passar.", "nDon't worry. We have faced this threat until now, and today is not the day they will get through." } },
+        { "tutorial_conversation1",   new string[] { "Não se preocupem. Até hoje enfrentamos essa ameaça, e não será hoje que eles irão passar.", "Don't worry. We have faced this threat until now, and today is not the day they will get through." } },
         { "tutorial_conversation2",   new string[] { "Precisamos defender os Arqueiros para que eles consigam destruir os Lenhadores.", "We need to defend the Archers so they can destroy the Lumberjacks." } },
         { "tutorial_conversation3",   new string[] { "E com nosso escudo mágico conseguimos devolver os machados disparados pelos Lenhadores.", "And with our magic shield, we managed to deflect the axes fired by the Lumberjacks." } },
         { "tutorial_conversation4",   new string[] { "Toque no lado ESQUERDO da tela para me mover para a esquerda!", "Tap the LEFT side of the screen to move me to the left!" } },

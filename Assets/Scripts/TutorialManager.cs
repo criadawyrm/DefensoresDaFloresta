@@ -1,4 +1,5 @@
 using UnityEngine;
+using DG.Tweening;
 using TMPro;
 using UnityEngine.UI;
 
@@ -14,10 +15,19 @@ public class TutorialManager : MonoBehaviour
     [SerializeField] private Sprite _dialogSpritesArqueiro;
     [SerializeField] private GameObject _nextButton;
 
+    [Header("Animações")]
+    [Tooltip("Letras por segundo no efeito de digitação.")]
+    [SerializeField] private float _lettersPerSecond = 45f;
+    [Tooltip("Cor do nome de quem está falando.")]
+    [SerializeField] private Color _speakerNameColor = new Color(1f, 0.8f, 0.3f);
+
     [Header("Dependências")]
     [SerializeField] private LevelManager _levelManager;
 
     private int _tutorialStep = 0;
+    private Tween _typingTween;
+    private Tween _nextPulseTween;
+    private Sprite _lastSpeaker;
 
     private void Awake()
     {
@@ -47,8 +57,37 @@ public class TutorialManager : MonoBehaviour
         }
 
         _tutorialPanel.SetActive(true);
+
+        // Painel "salta" ao abrir
+        Transform panel = _tutorialPanel.transform;
+        panel.DOKill();
+        panel.localScale = Vector3.one * 0.8f;
+        panel.DOScale(1f, 0.35f).SetEase(Ease.OutBack);
+
+        // Botão de avançar pulsa de leve para chamar atenção
+        if (_nextButton != null)
+        {
+            _nextPulseTween?.Kill();
+            _nextButton.transform.localScale = Vector3.one;
+            _nextPulseTween = _nextButton.transform
+                .DOScale(1.08f, 0.6f).SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo);
+        }
+
+        _lastSpeaker = null;
         _tutorialStep = 0;
         ShowCurrentStep();
+    }
+
+    // Ligado ao botão de avançar: se o texto ainda está sendo "digitado",
+    // o primeiro toque mostra o texto inteiro; o segundo avança.
+    public void OnNextButton()
+    {
+        if (_typingTween != null && _typingTween.IsActive() && _typingTween.IsPlaying())
+        {
+            _typingTween.Complete();
+            return;
+        }
+        NextStep();
     }
 
     public void NextStep()
@@ -65,39 +104,34 @@ public class TutorialManager : MonoBehaviour
                 // Passo 0: TOTALMENTE TRAVADO
                 if (ShieldController.Instance != null) ShieldController.Instance.IsLocked = true;
 
-                _dialogImage.sprite = _dialogSpritesArqueiro;
-                _dialogText.text = LocalizationManager.Get($"tutorial_conversation{_tutorialStep}");
+                ShowDialog(_dialogSpritesArqueiro);
                 _nextButton.SetActive(true);
                 break;
             case 1:
                 // Passo 1: TOTALMENTE TRAVADO
                 if (ShieldController.Instance != null) ShieldController.Instance.IsLocked = true;
 
-                _dialogImage.sprite = _dialogSpritesPaje;
-                _dialogText.text = LocalizationManager.Get($"tutorial_conversation{_tutorialStep}");
+                ShowDialog(_dialogSpritesPaje);
                 _nextButton.SetActive(true);
                 break;
             case 2:
                 // Passo 2: TOTALMENTE TRAVADO
                 if (ShieldController.Instance != null) ShieldController.Instance.IsLocked = true;
 
-                _dialogImage.sprite = _dialogSpritesPaje;
-                _dialogText.text = LocalizationManager.Get($"tutorial_conversation{_tutorialStep}");
+                ShowDialog(_dialogSpritesPaje);
                 _nextButton.SetActive(true);
                 break;
             case 3:
                 // Passo 3: TOTALMENTE TRAVADO
                 if (ShieldController.Instance != null) ShieldController.Instance.IsLocked = true;
 
-                _dialogImage.sprite = _dialogSpritesPaje;
-                _dialogText.text = LocalizationManager.Get($"tutorial_conversation{_tutorialStep}");
+                ShowDialog(_dialogSpritesPaje);
                 _nextButton.SetActive(true);
                 break;
 
             case 4:
                 // Passo 4: DESTRAVA, MAS SÓ DEIXA IR PARA A ESQUERDA (Trilha 0)
-                _dialogImage.sprite = _dialogSpritesPaje;
-                _dialogText.text = LocalizationManager.Get($"tutorial_conversation{_tutorialStep}");
+                ShowDialog(_dialogSpritesPaje);
                 _nextButton.SetActive(false);
 
                 if (ShieldController.Instance != null)
@@ -109,24 +143,21 @@ public class TutorialManager : MonoBehaviour
 
             case 5:
                 // Passo 5: SÓ DEIXA IR PARA O CENTRO (Trilha 1)
-                _dialogImage.sprite = _dialogSpritesPaje;
-                _dialogText.text = LocalizationManager.Get($"tutorial_conversation{_tutorialStep}");
+                ShowDialog(_dialogSpritesPaje);
                 if (ShieldController.Instance != null)
                     ShieldController.Instance.AllowedLane = 1;
                 break;
 
             case 6:
                 // Passo 6: SÓ DEIXA IR PARA A DIREITA (Trilha 2)
-                _dialogImage.sprite = _dialogSpritesPaje;
-                _dialogText.text = LocalizationManager.Get($"tutorial_conversation{_tutorialStep}");
+                ShowDialog(_dialogSpritesPaje);
                 if (ShieldController.Instance != null)
                     ShieldController.Instance.AllowedLane = 2;
                 break;
 
             case 7:
                 // Passo 7: TRAVA DE NOVO PARA O REI TERMINAR DE FALAR
-                _dialogImage.sprite = _dialogSpritesArqueiro;
-                _dialogText.text = LocalizationManager.Get($"tutorial_conversation{_tutorialStep}");
+                ShowDialog(_dialogSpritesArqueiro);
                 _nextButton.SetActive(true);
 
                 if (ShieldController.Instance != null)
@@ -140,6 +171,38 @@ public class TutorialManager : MonoBehaviour
                 CompleteTutorial();
                 break;
         }
+    }
+
+    // Mostra a fala do passo atual: nome de quem fala em destaque, retrato
+    // com um "pulo" quando troca de personagem e o texto sendo digitado.
+    private void ShowDialog(Sprite speaker)
+    {
+        _dialogImage.sprite = speaker;
+        _dialogImage.preserveAspect = true;
+
+        if (speaker != _lastSpeaker)
+        {
+            Transform portrait = _dialogImage.transform;
+            portrait.DOKill();
+            portrait.localScale = Vector3.one;
+            portrait.DOPunchScale(Vector3.one * 0.12f, 0.35f, 6, 0.6f);
+            _lastSpeaker = speaker;
+        }
+
+        string nameKey = speaker == _dialogSpritesPaje ? "tutorial_speaker_paje" : "tutorial_speaker_archer";
+        string color = ColorUtility.ToHtmlStringRGB(_speakerNameColor);
+        _dialogText.text = $"<b><color=#{color}>{LocalizationManager.Get(nameKey)}</color></b>\n"
+                         + LocalizationManager.Get($"tutorial_conversation{_tutorialStep}");
+
+        // Efeito de digitação
+        _typingTween?.Kill();
+        _dialogText.ForceMeshUpdate();
+        int total = _dialogText.textInfo.characterCount;
+        _dialogText.maxVisibleCharacters = 0;
+        _typingTween = DOTween.To(() => _dialogText.maxVisibleCharacters,
+                                  v => _dialogText.maxVisibleCharacters = v,
+                                  total, total / Mathf.Max(1f, _lettersPerSecond))
+                              .SetEase(Ease.Linear);
     }
 
     private void HandleShieldMove(int laneIndex)
@@ -161,6 +224,8 @@ public class TutorialManager : MonoBehaviour
         SaveManager.Instance.dados.TutorialCompleted = 1;
         SaveManager.Instance.SalvarJogo();
 
+        _typingTween?.Kill();
+        _nextPulseTween?.Kill();
         _tutorialPanel.SetActive(false);
 
         if (_levelManager != null)
