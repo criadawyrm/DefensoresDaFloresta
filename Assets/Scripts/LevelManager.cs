@@ -28,11 +28,11 @@ public class LevelManager : MonoBehaviour
 
     [Header("Aparição em Fileiras (1 lenhador por trilha)")]
     [Tooltip("Distância vertical entre uma fileira e a próxima na onda 1. Use pelo menos a altura de um lenhador, para não se sobreporem.")]
-    [SerializeField] private float _rowSpacing = 2.2f;
+    [SerializeField] private float _rowSpacing = 1.8f;
     [Tooltip("Quanto a distância entre fileiras diminui a cada onda.")]
     [SerializeField] private float _rowSpacingReductionPerWave = 0.05f;
     [Tooltip("Distância mínima entre fileiras.")]
-    [SerializeField] private float _minRowSpacing = 1.8f;
+    [SerializeField] private float _minRowSpacing = 1.7f;
     [Tooltip("Quanto acima do topo da tela o lenhador nasce (para entrar andando).")]
     [SerializeField] private float _spawnAboveScreen = 1.2f;
     [Tooltip("Enquanto o lenhador ainda não apareceu inteiro na tela, anda X vezes mais rápido (entrada rápida).")]
@@ -57,7 +57,7 @@ public class LevelManager : MonoBehaviour
 
     [Header("Ondas Contínuas")]
     [Tooltip("Quando uma onda termina de entrar, a próxima começa sem pausa. Este é o alívio: quantas fileiras de intervalo extra antes da primeira fileira da nova onda.")]
-    [SerializeField] private float _waveBreatherRows = 1f;
+    [SerializeField] private float _waveBreatherRows = 0f;
     [Tooltip("Quanto tempo o aviso 'Onda X' fica na tela (segundos).")]
     [SerializeField] private float _waveBannerDuration = 2f;
 
