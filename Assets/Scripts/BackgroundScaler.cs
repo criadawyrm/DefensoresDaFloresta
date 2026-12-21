@@ -1,29 +1,44 @@
 using UnityEngine;
 
+// Ajusta o fundo para cobrir a tela sem distorcer o desenho.
+// - A largura da imagem sempre ocupa a largura da tela, para as trilhas do
+//   desenho baterem com as trilhas do jogo (-2,5 / 0 / +2,5).
+// - A imagem fica presa no topo da tela (a mata escura de onde vêm os
+//   lenhadores). Embaixo, a Sumaúma cobre o que sobrar.
+// - Só em telas muito compridas, se nem a árvore cobrir o buraco, a imagem
+//   cresce (cortando um pouco das laterais).
 [RequireComponent(typeof(SpriteRenderer))]
 public class BackgroundScaler : MonoBehaviour
 {
+    [Tooltip("Altura, a partir da base da tela, que a árvore já cobre (unidades). O fundo não precisa chegar até lá.")]
+    [SerializeField] private float _alturaCobertaPelaArvore = 7f;
+
     private void Start()
     {
         SpriteRenderer spriteRenderer = GetComponent<SpriteRenderer>();
-        if (spriteRenderer.sprite == null) return;
+        Camera cam = Camera.main;
+        if (spriteRenderer.sprite == null || cam == null) return;
 
-        // 1. Trava o background EXATAMENTE no centro da câmera (mantendo o Z original para ficar no fundo)
-        Vector3 camPos = Camera.main.transform.position;
-        transform.position = new Vector3(camPos.x, camPos.y, transform.position.z);
+        float cameraHeight = cam.orthographicSize * 2f;
+        float cameraWidth = cameraHeight * cam.aspect;
 
-        // 2. Calcula a Altura e Largura EXATAS da câmera atual
-        float cameraHeight = Camera.main.orthographicSize * 2f;
-        float cameraWidth = cameraHeight * Camera.main.aspect;
-
-        // 3. Pega o tamanho original do desenho do seu fundo
+        // Tamanho do desenho com escala 1 (depende do Pixels Per Unit)
         Vector2 spriteSize = spriteRenderer.sprite.bounds.size;
 
-        // 4. Força a escala nos eixos X e Y separadamente para preencher os buracos negros
-        float scaleX = cameraWidth / spriteSize.x;
-        float scaleY = cameraHeight / spriteSize.y;
+        // Mesma escala nos dois eixos: nunca distorce
+        float scale = cameraWidth / spriteSize.x;
+        float alturaNecessaria = cameraHeight - _alturaCobertaPelaArvore;
+        if (spriteSize.y * scale < alturaNecessaria)
+            scale = alturaNecessaria / spriteSize.y;
 
-        // Aplica a nova escala
-        transform.localScale = new Vector3(scaleX, scaleY, 1f);
+        transform.localScale = new Vector3(scale, scale, 1f);
+
+        // Prende o topo da imagem no topo da tela (o pivô do sprite é o centro)
+        float alturaFinal = spriteSize.y * scale;
+        float topoDaTela = cam.transform.position.y + cam.orthographicSize;
+        transform.position = new Vector3(
+            cam.transform.position.x,
+            topoDaTela - alturaFinal / 2f,
+            transform.position.z);
     }
 }
