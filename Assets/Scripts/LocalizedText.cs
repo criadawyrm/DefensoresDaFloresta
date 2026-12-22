@@ -30,6 +30,14 @@ public class LocalizedText : MonoBehaviour
         LocalizationManager.OnLanguageChanged -= UpdateText;
     }
 
+    // Troca a chave em tempo de execução (ex.: título da loja muda com a aba)
+    public void SetKey(string key)
+    {
+        _localizationKey = key;
+        if (_textComponent == null) _textComponent = GetComponent<TextMeshProUGUI>();
+        UpdateText();
+    }
+
     private void UpdateText()
     {
         _textComponent.text = LocalizationManager.Get(_localizationKey);

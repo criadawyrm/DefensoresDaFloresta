@@ -7,9 +7,106 @@ using UnityEngine;
 // - O jogador leva UMA flecha equipada.
 // - Ao tocar no botão, os 3 arqueiros atiram a flecha de poder durante a Duração.
 // - Depois começa a Recarga; quando termina, o botão libera de novo.
+public enum AtributoFlecha { Dano = 0, Duracao = 1, Recarga = 2 }
+
 public static class FlechasDePoder
 {
     public const int Total = 5; // posições nos arrays do save (0 = Normal)
+
+    // ---------- Loja ----------
+    public const int NivelMaximo = 10;
+    private const int CustoUpgradeBase = 40;
+    private const float CustoUpgradeMultiplicador = 1.5f;
+
+    // Diamantes para liberar cada flecha
+    public static int CustoCompra(TipoFlecha tipo)
+    {
+        switch (tipo)
+        {
+            case TipoFlecha.Fogo: return 100;
+            case TipoFlecha.Gelo: return 150;
+            case TipoFlecha.Veneno: return 200;
+            case TipoFlecha.Raio: return 300;
+            default: return 0;
+        }
+    }
+
+    public static int NivelAtributo(TipoFlecha tipo, AtributoFlecha atributo)
+    {
+        DadosDoJogador d = Dados();
+        switch (atributo)
+        {
+            case AtributoFlecha.Dano: return Nivel(d?.flechaNivelDano, tipo);
+            case AtributoFlecha.Duracao: return Nivel(d?.flechaNivelDuracao, tipo);
+            default: return Nivel(d?.flechaNivelRecarga, tipo);
+        }
+    }
+
+    public static bool NoMaximo(TipoFlecha tipo, AtributoFlecha atributo) => NivelAtributo(tipo, atributo) >= NivelMaximo;
+
+    // Preço para subir do nível atual para o próximo
+    public static int CustoUpgrade(TipoFlecha tipo, AtributoFlecha atributo)
+    {
+        int nivel = NivelAtributo(tipo, atributo);
+        return Mathf.RoundToInt(CustoUpgradeBase * Mathf.Pow(CustoUpgradeMultiplicador, nivel - 1));
+    }
+
+    // Compra a flecha. Retorna false se não tiver diamantes ou já tiver comprado.
+    public static bool Comprar(TipoFlecha tipo)
+    {
+        DadosDoJogador d = Dados();
+        if (d == null || tipo == TipoFlecha.Normal || Comprada(tipo)) return false;
+        int custo = CustoCompra(tipo);
+        if (d.moedas < custo) return false;
+
+        GarantirDados(d);
+        d.moedas -= custo;
+        d.flechasCompradas[(int)tipo] = true;
+        if (d.flechaEquipada == TipoFlecha.Normal) d.flechaEquipada = tipo; // primeira flecha já vai equipada
+        SaveManager.Instance.SalvarJogo();
+        return true;
+    }
+
+    public static bool Evoluir(TipoFlecha tipo, AtributoFlecha atributo)
+    {
+        DadosDoJogador d = Dados();
+        if (d == null || !Comprada(tipo) || tipo == TipoFlecha.Normal || NoMaximo(tipo, atributo)) return false;
+        int custo = CustoUpgrade(tipo, atributo);
+        if (d.moedas < custo) return false;
+
+        GarantirDados(d);
+        d.moedas -= custo;
+        int i = (int)tipo;
+        switch (atributo)
+        {
+            case AtributoFlecha.Dano: d.flechaNivelDano[i]++; break;
+            case AtributoFlecha.Duracao: d.flechaNivelDuracao[i]++; break;
+            default: d.flechaNivelRecarga[i]++; break;
+        }
+        SaveManager.Instance.SalvarJogo();
+        return true;
+    }
+
+    public static void Equipar(TipoFlecha tipo)
+    {
+        DadosDoJogador d = Dados();
+        if (d == null || !Comprada(tipo)) return;
+        d.flechaEquipada = tipo;
+        SaveManager.Instance.SalvarJogo();
+    }
+
+    // Texto do efeito de Dano de cada flecha, para a loja (ex.: "x2,25", "45%", "2/s", "+1")
+    public static string TextoDano(TipoFlecha tipo)
+    {
+        switch (tipo)
+        {
+            case TipoFlecha.Fogo: return "x" + MultiplicadorFogo().ToString("0.##");
+            case TipoFlecha.Gelo: return Mathf.RoundToInt(GeloLentidao() * 100f) + "%";
+            case TipoFlecha.Veneno: return VenenoDanoPorTique() + "/s";
+            case TipoFlecha.Raio: return "+" + (NivelDano(TipoFlecha.Raio) - 1);
+            default: return "";
+        }
+    }
 
     // ---------- Valores base (nível 1) ----------
     private const float DuracaoBase = 5f;

@@ -110,10 +110,17 @@ public static class LocalizationManager
         { "tutorial_conversation6",   new string[] { "Muito bem! Toque no lado DIREITO novamente para me mover para a direita!", "Very good! Tap the RIGHT side again to move me to the right!" } },
         { "tutorial_conversation7",   new string[] { "Estamos preparados! Com a força de nosso Pajé iremos conseguir defender nossa árvore sagrada!", "We are ready! With the strength of our Shaman, we will succeed in defending our sacred tree!" } },
 
-        { "info_flecha_fogo",   new string[] { "Flecha de Fogo: Aumenta o dano da flecha.", "Fire Arrow: Increases arrow damage." } },
-        { "info_flecha_raio",   new string[] { "Flecha de Raio: Da dano em todos os inimigos da fileira.", "Lightning Arrow: Deals damage to all enemies in the row." } },
-        { "info_flecha_veneno",   new string[] { "Flecha de Veneno: Da dano continuo no inimigo.", "Poison Arrow: Deals continuous damage to the enemy." } },
-        { "info_flecha_gelo",   new string[] { "Flecha de Gelo: Diminui a velocidade do inimigo.", "Ice Arrow: Slows down the enemy." } },
+        { "info_flecha_fogo",   new string[] { "Flecha de Fogo: as flechas causam muito mais dano.", "Fire Arrow: arrows deal much more damage." } },
+        { "info_flecha_raio",   new string[] { "Flecha de Raio: um raio atinge todos os lenhadores da trilha.", "Lightning Arrow: a bolt hits every lumberjack in the lane." } },
+        { "info_flecha_veneno",   new string[] { "Flecha de Veneno: o lenhador perde vida por alguns segundos.", "Poison Arrow: the lumberjack keeps losing health for a few seconds." } },
+        { "info_flecha_gelo",   new string[] { "Flecha de Gelo: o lenhador fica mais lento por alguns segundos.", "Ice Arrow: the lumberjack slows down for a few seconds." } },
+        { "store_title_arrows", new string[] { "FLECHAS DE PODER", "POWER ARROWS" } },
+        { "store_title_heroes", new string[] { "HERÓIS", "HEROES" } },
+        { "txt_equipar",        new string[] { "EQUIPAR", "EQUIP" } },
+        { "txt_equipada",       new string[] { "EQUIPADA", "EQUIPPED" } },
+        { "arrow_up_damage",    new string[] { "Poder", "Power" } },
+        { "arrow_up_duration",  new string[] { "Duração", "Duration" } },
+        { "arrow_up_cooldown",  new string[] { "Recarga", "Cooldown" } },
         { "txt_ativado",   new string[] { "ATIVADO", "ACTIVATED" } },
         { "txt_ativar",   new string[] { "ATIVAR", "ACTIVATE" } }
 
