@@ -34,6 +34,10 @@ public class MenuManager : MonoBehaviour
                 // Bilhete usado: limpa para não abrir a loja de novo na próxima vez
                 SaveManager.Instance.dados.OpenUpgradesOnLoad = 0;
                 SaveManager.Instance.SalvarJogo();
+
+                // O menu principal fica ligado por trás da loja, como quando a
+                // loja é aberta pelo botão do menu (senão o fundo fica azul)
+                _mainMenuPanel.SetActive(true);
                 _storePanel.SetActive(true);
             }
             else
