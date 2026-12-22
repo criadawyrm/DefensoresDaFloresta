@@ -116,6 +116,8 @@ public class Projectile : MonoBehaviour
                     // Gelo: deixa lento antes do dano, para o piscar vermelho voltar ao azul
                     if (_poder == TipoFlecha.Gelo)
                         enemy.ApplySlow(1f - FlechasDePoder.GeloLentidao(), FlechasDePoder.GeloTempoNoInimigo());
+                    else if (_poder == TipoFlecha.Veneno)
+                        enemy.ApplyPoison(FlechasDePoder.VenenoDanoPorTique(), FlechasDePoder.VenenoIntervaloTique(), FlechasDePoder.VenenoTempoNoInimigo());
                     enemy.TakeDamage(_damage); // dano do upgrade (e da flecha de poder)
                 }
                 ReturnToPool();

@@ -14,6 +14,9 @@ public class ProjectileVisuals : MonoBehaviour
     [Tooltip("Opcional. Sem sprite próprio, a Flecha de Gelo usa a flecha comum pintada de azul.")]
     [SerializeField] private Sprite _iceSprite;
     [SerializeField] private Color _iceTint = new Color(0.55f, 0.85f, 1f, 1f);
+    [Tooltip("Opcional. Sem sprite próprio, a Flecha de Veneno usa a flecha comum pintada de verde.")]
+    [SerializeField] private Sprite _poisonSprite;
+    [SerializeField] private Color _poisonTint = new Color(0.55f, 1f, 0.4f, 1f);
 
     private Tween _spinTween;
     private Vector3 _baseScale;
@@ -58,15 +61,9 @@ public class ProjectileVisuals : MonoBehaviour
                 _spriteRenderer.sprite = _fireSprite; // Pega fogo!
             }
             else if (poder == TipoFlecha.Gelo)
-            {
-                if (_iceSprite != null)
-                    _spriteRenderer.sprite = _iceSprite;
-                else
-                {
-                    _spriteRenderer.sprite = _normalSprite != null ? _normalSprite : _fallbackSprite;
-                    _spriteRenderer.color = _iceTint;
-                }
-            }
+                AplicarVisual(_iceSprite, _iceTint);
+            else if (poder == TipoFlecha.Veneno)
+                AplicarVisual(_poisonSprite, _poisonTint);
             else if (_normalSprite != null)
             {
                 _spriteRenderer.sprite = _normalSprite; // Flecha comum
@@ -85,6 +82,18 @@ public class ProjectileVisuals : MonoBehaviour
                                      .SetRelative()
                                      .SetEase(Ease.Linear);
         }
+    }
+
+    // Usa o sprite próprio da flecha; sem ele, a flecha comum pintada da cor do poder
+    private void AplicarVisual(Sprite proprio, Color tinta)
+    {
+        if (proprio != null)
+        {
+            _spriteRenderer.sprite = proprio;
+            return;
+        }
+        _spriteRenderer.sprite = _normalSprite != null ? _normalSprite : _fallbackSprite;
+        _spriteRenderer.color = tinta;
     }
 
     public void OnDespawn()

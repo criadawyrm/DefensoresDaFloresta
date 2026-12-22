@@ -46,7 +46,15 @@ public class Enemy : MonoBehaviour
     // Multiplicador de velocidade deste lenhador (1 = normal). O LevelManager
     // usa para mover, e a caminhada anima no mesmo ritmo.
     public float SpeedMultiplier => _slowTimer > 0f ? _slowFactor : 1f;
-    private Color CorBase => _slowTimer > 0f ? CorCongelado : Color.white;
+    // Flecha de Veneno: dano contínuo
+    private static readonly Color CorEnvenenado = new Color(0.6f, 1f, 0.45f, 1f);
+    private float _poisonTimer;
+    private float _poisonTickTimer;
+    private float _poisonTickInterval = 1f;
+    private int _poisonDamage;
+
+    // Cor de fundo do lenhador: gelo tem prioridade, depois veneno
+    private Color CorBase => _slowTimer > 0f ? CorCongelado : (_poisonTimer > 0f ? CorEnvenenado : Color.white);
 
     // Escala do Visuals definida no prefab (para o tamanho ajustado no editor valer no jogo)
     private Vector3 _visualsBaseScale = Vector3.one;
@@ -78,6 +86,7 @@ public class Enemy : MonoBehaviour
         // Cada lenhador começa num quadro diferente, para não andarem todos sincronizados
         _walkAnimTime = UnityEngine.Random.Range(0f, frames);
         _slowTimer = 0f;
+        _poisonTimer = 0f;
         _spriteRenderer.sprite = _lumberjackSprites[_variantFirstFrame + (int)_walkAnimTime];
     }
 
@@ -89,7 +98,26 @@ public class Enemy : MonoBehaviour
             if (_slowTimer <= 0f)
             {
                 _spriteRenderer.DOComplete();
-                _spriteRenderer.DOColor(Color.white, 0.25f); // descongela
+                _spriteRenderer.DOColor(CorBase, 0.25f); // descongela
+            }
+        }
+
+        if (_poisonTimer > 0f && _currentHp > 0)
+        {
+            _poisonTimer -= Time.deltaTime;
+            _poisonTickTimer -= Time.deltaTime;
+
+            if (_poisonTickTimer <= 0f)
+            {
+                _poisonTickTimer += _poisonTickInterval;
+                TakeDamage(_poisonDamage);
+                if (_currentHp <= 0) return; // morreu envenenado
+            }
+
+            if (_poisonTimer <= 0f)
+            {
+                _spriteRenderer.DOComplete();
+                _spriteRenderer.DOColor(CorBase, 0.25f); // veneno passou
             }
         }
 
@@ -117,6 +145,7 @@ public class Enemy : MonoBehaviour
         _spriteRenderer.transform.localScale = _visualsBaseScale;
         _spriteRenderer.color = Color.white;
         _slowTimer = 0f;
+        _poisonTimer = 0f;
 
         int baseHp = 3;
         _maxHp = baseHp + ((currentWave - 1) * 2);
@@ -143,6 +172,22 @@ public class Enemy : MonoBehaviour
 
         _spriteRenderer.DOComplete();
         _spriteRenderer.color = CorCongelado;
+    }
+
+    // Flecha de Veneno: tira 'dano' a cada 'intervalo' segundos durante 'duracao'.
+    // Um novo acerto renova o tempo; não acumula dano.
+    public void ApplyPoison(int dano, float intervalo, float duracao)
+    {
+        if (_currentHp <= 0) return;
+
+        bool jaEnvenenado = _poisonTimer > 0f;
+        _poisonDamage = Mathf.Max(1, dano);
+        _poisonTickInterval = Mathf.Max(0.1f, intervalo);
+        _poisonTimer = Mathf.Max(_poisonTimer, duracao);
+        if (!jaEnvenenado) _poisonTickTimer = _poisonTickInterval; // 1º tique 1 s depois do acerto
+
+        _spriteRenderer.DOComplete();
+        _spriteRenderer.color = CorBase;
     }
 
     public void TakeDamage(int damage)

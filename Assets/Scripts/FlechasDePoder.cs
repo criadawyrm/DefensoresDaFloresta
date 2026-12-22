@@ -28,6 +28,11 @@ public static class FlechasDePoder
     private const float GeloTempoBase = 3f;            // segundos lento
     private const float GeloTempoPorNivel = 0.5f;      // +0,5 s por nível de Duração
 
+    // Veneno: dano contínuo no lenhador atingido
+    private const float VenenoIntervalo = 1f;          // um "tique" de dano por segundo
+    private const float VenenoTempoBase = 4f;          // segundos envenenado
+    private const float VenenoTempoPorNivel = 0.5f;    // +0,5 s por nível de Duração
+
     public static float RecargaBase(TipoFlecha tipo)
     {
         switch (tipo)
@@ -66,6 +71,16 @@ public static class FlechasDePoder
     public static float GeloTempoNoInimigo()
     {
         return GeloTempoBase + GeloTempoPorNivel * (Nivel(Dados()?.flechaNivelDuracao, TipoFlecha.Gelo) - 1);
+    }
+
+    // Dano de cada tique: 1 no nível 1, +1 por nível de Dano
+    public static int VenenoDanoPorTique() => NivelDano(TipoFlecha.Veneno);
+    public static float VenenoIntervaloTique() => VenenoIntervalo;
+
+    // Quanto tempo o lenhador fica envenenado. O upgrade Duração também aumenta este tempo.
+    public static float VenenoTempoNoInimigo()
+    {
+        return VenenoTempoBase + VenenoTempoPorNivel * (Nivel(Dados()?.flechaNivelDuracao, TipoFlecha.Veneno) - 1);
     }
 
     // Dano de um disparo de flecha, já com o efeito da flecha de poder
