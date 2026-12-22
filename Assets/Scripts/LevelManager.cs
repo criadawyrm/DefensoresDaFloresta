@@ -55,6 +55,13 @@ public class LevelManager : MonoBehaviour
     [SerializeField] private int _totalEnemiesPerWave = 18;
     [SerializeField] private float _initialRestDuration = 3f; // Tempo antes da Onda 1
 
+    [Header("Fluxo Contínuo")]
+    [Tooltip("Ligado: cada trilha recebe lenhadores no seu próprio ritmo, desencontrados das outras, formando uma fila contínua. Desligado: fileiras de 3 lado a lado.")]
+    [SerializeField] private bool _fluxoContinuo = true;
+    [Tooltip("Variação aleatória do intervalo em cada trilha (0,15 = ±15%), para o fluxo não ficar mecânico.")]
+    [Range(0f, 0.4f)]
+    [SerializeField] private float _variacaoIntervalo = 0.15f;
+
     [Header("Ondas Contínuas")]
     [Tooltip("Quando uma onda termina de entrar, a próxima começa sem pausa. Este é o alívio: quantas fileiras de intervalo extra antes da primeira fileira da nova onda.")]
     [SerializeField] private float _waveBreatherRows = 0f;
@@ -86,6 +93,11 @@ public class LevelManager : MonoBehaviour
 
     private float _stateTimer; // Respiro: tempo até a onda. Luta: tempo até o último lenhador entrar
     private float _spawnTimer; // Tempo até a próxima fileira aparecer
+    private readonly float[] _laneTimers = new float[LaneCount]; // Fluxo contínuo: tempo até o próximo lenhador de cada trilha
+
+    // Para a tela de game over
+    public int WaveReached => _waveCount;
+    public int BestWaveBefore { get; private set; }
     private float _allyTimer;
     private float _enemyTimer;
 
@@ -122,6 +134,7 @@ public class LevelManager : MonoBehaviour
         _HUDManager.JogoIniciado();
 
         _waveCount = SaveManager.Instance.dados.MaxWave;
+        BestWaveBefore = _waveCount;
         SaveManager.Instance.dados.ActualWave = _waveCount;
         SaveManager.Instance.SalvarJogo();
 
@@ -212,14 +225,36 @@ public class LevelManager : MonoBehaviour
             // Fileiras: um lenhador em cada trilha, descendo lado a lado.
             // Ondas contínuas: quando a onda termina de entrar, a próxima
             // começa na hora, sem esperar a tela ficar vazia.
-            _spawnTimer -= Time.deltaTime;
-            if (_spawnTimer <= 0f)
+            if (_fluxoContinuo)
             {
-                SpawnRow();
-                _spawnTimer = CurrentRowInterval;
+                // Cada trilha tem o seu relógio. Os relógios começam
+                // desencontrados, então sempre tem alguém entrando em alguma
+                // trilha: a fila desce sem buracos.
+                for (int lane = 0; lane < LaneCount; lane++)
+                {
+                    _laneTimers[lane] -= Time.deltaTime;
+                    if (_laneTimers[lane] > 0f) continue;
 
-                if (_spawnedThisWave >= _totalEnemiesPerWave)
-                    AdvanceWave();
+                    SpawnEnemyInLane(lane);
+                    _laneTimers[lane] += CurrentRowInterval *
+                        UnityEngine.Random.Range(1f - _variacaoIntervalo, 1f + _variacaoIntervalo);
+                    if (_laneTimers[lane] < 0f) _laneTimers[lane] = 0f;
+
+                    if (_spawnedThisWave >= _totalEnemiesPerWave)
+                        AdvanceWave();
+                }
+            }
+            else
+            {
+                _spawnTimer -= Time.deltaTime;
+                if (_spawnTimer <= 0f)
+                {
+                    SpawnRow();
+                    _spawnTimer = CurrentRowInterval;
+
+                    if (_spawnedThisWave >= _totalEnemiesPerWave)
+                        AdvanceWave();
+                }
             }
         }
     }
@@ -237,6 +272,17 @@ public class LevelManager : MonoBehaviour
     {
         CurrentState = GameState.Fighting;
         _spawnTimer = 0f; // a primeira fileira já entra
+
+        // Fluxo contínuo: a primeira trilha (sorteada) entra na hora e as
+        // outras em seguida, espaçadas em 1/3 do intervalo
+        _laneBuffer.Clear();
+        for (int lane = 0; lane < LaneCount; lane++) _laneBuffer.Add(lane);
+        for (int k = 0; k < LaneCount; k++)
+        {
+            int pick = UnityEngine.Random.Range(0, _laneBuffer.Count);
+            _laneTimers[_laneBuffer[pick]] = CurrentRowInterval * k / LaneCount;
+            _laneBuffer.RemoveAt(pick);
+        }
         OnEnemiesRemainingChanged?.Invoke(EnemiesRemaining);
     }
 
@@ -247,6 +293,8 @@ public class LevelManager : MonoBehaviour
         _waveCount++;
         _spawnedThisWave = 0;
         _spawnTimer += CurrentRowInterval * _waveBreatherRows;
+        for (int lane = 0; lane < LaneCount; lane++)
+            _laneTimers[lane] += CurrentRowInterval * _waveBreatherRows;
 
         OnWaveChanged?.Invoke(_waveCount);
         if (_HUDManager != null) _HUDManager.MostrarAvisoOnda(_waveBannerDuration);
@@ -258,7 +306,15 @@ public class LevelManager : MonoBehaviour
         // RECOMPENSA: limpou a tela! A próxima fileira já entra, para manter
         // o ritmo.
         if (CurrentState == GameState.Fighting && _activeEnemies.Count == 0)
+        {
             _spawnTimer = 0f;
+
+            // Fluxo contínuo: adianta todos os relógios por igual, para o
+            // próximo entrar já sem perder o desencontro entre as trilhas
+            float menor = Mathf.Min(_laneTimers);
+            for (int lane = 0; lane < LaneCount; lane++)
+                _laneTimers[lane] -= menor;
+        }
     }
 
     private void StartRestPeriod(float timeToRest)

@@ -21,6 +21,8 @@ public class HUDManager : MonoBehaviour
     [Header("Game Over")]
     [SerializeField] private GameObject _gameOverPanel;
     [SerializeField] private TMP_Text _gameOverTitle;
+    [Tooltip("Tela de fim de partida animada (no GameOverPanel).")]
+    [SerializeField] private GameOverScreen _gameOverScreen;
 
     [Header("Economy UI")]
     [SerializeField] private TMP_Text _coinText;
@@ -185,12 +187,19 @@ public class HUDManager : MonoBehaviour
 
     private void TriggerGameOver()
     {
-        _gameOverPanel.SetActive(true);
-
-        _gameOverTitle.text = LocalizationManager.Get("game_over");
-
-        // NOVO: Para o relógio do WaveManager
+        // Para o relógio do LevelManager (salva diamantes e recorde)
         if (_levelManager != null) _levelManager.StopGame();
+
+        if (_gameOverScreen != null && _levelManager != null)
+        {
+            int diamantes = _economyManager != null ? _economyManager.CurrentCoins : 0;
+            _gameOverScreen.Show(_levelManager.WaveReached, _levelManager.BestWaveBefore, diamantes);
+        }
+        else
+        {
+            _gameOverPanel.SetActive(true);
+            _gameOverTitle.text = LocalizationManager.Get("game_over");
+        }
 
         // NOVO: Congela o tempo da engine! Nada mais se move ou atira.
         Time.timeScale = 0f;
