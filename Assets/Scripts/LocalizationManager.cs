@@ -10,15 +10,30 @@ public static class LocalizationManager
     public static Language CurrentLanguage = Language.PT_BR;
     public static event Action OnLanguageChanged;
 
-    // NOVO: Construtor estático. Roda sozinho na primeira vez que o jogo chama o LocalizationManager
+    // Construtor estático: roda na primeira vez que alguém usa o LocalizationManager.
+    // Pode acontecer ANTES do SaveManager carregar (um texto que liga no início da
+    // cena). Nesse caso começa em português, e o SaveManager aplica o idioma salvo
+    // assim que carrega (ApplySavedLanguage).
     static LocalizationManager()
     {
-        string savedLang = SaveManager.Instance.dados.GameLanguage;
+        if (SaveManager.Instance != null && SaveManager.Instance.dados != null)
+            CurrentLanguage = FromCode(SaveManager.Instance.dados.GameLanguage);
+    }
 
-        if (savedLang == "en-US")
-            CurrentLanguage = Language.EN_US;
-        else
-            CurrentLanguage = Language.PT_BR;
+    private static Language FromCode(string langCode)
+    {
+        return langCode == "en-US" ? Language.EN_US : Language.PT_BR;
+    }
+
+    // Chamado pelo SaveManager depois de carregar: aplica o idioma salvo sem
+    // gravar de novo e atualiza os textos que já estão na tela.
+    public static void ApplySavedLanguage(string langCode)
+    {
+        Language lang = FromCode(langCode);
+        if (lang == CurrentLanguage) return;
+
+        CurrentLanguage = lang;
+        OnLanguageChanged?.Invoke();
     }
 
     public static void SetLanguage(string langCode)
@@ -30,8 +45,11 @@ public static class LocalizationManager
             CurrentLanguage = Language.PT_BR;
 
         // Salva a escolha do jogador
-        SaveManager.Instance.dados.GameLanguage = langCode;
-        SaveManager.Instance.SalvarJogo();
+        if (SaveManager.Instance != null)
+        {
+            SaveManager.Instance.dados.GameLanguage = langCode;
+            SaveManager.Instance.SalvarJogo();
+        }
 
         // Toca o alarme para todos os textos da tela se atualizarem!
         OnLanguageChanged?.Invoke();

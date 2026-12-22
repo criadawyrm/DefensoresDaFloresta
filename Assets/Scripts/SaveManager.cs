@@ -1,5 +1,8 @@
 using UnityEngine;
 
+// Roda antes dos outros scripts, para o save já estar carregado quando
+// textos, loja e batalha forem ler os dados.
+[DefaultExecutionOrder(-1000)]
 public class SaveManager : MonoBehaviour
 {
     // O Singleton: Permite acessar o save de QUALQUER script usando SaveManager.Instance
@@ -19,6 +22,7 @@ public class SaveManager : MonoBehaviour
             transform.SetParent(null);
             DontDestroyOnLoad(gameObject); // Não destrói ao mudar de cena
             CarregarJogo(); // Carrega os dados assim que o jogo abre
+            LocalizationManager.ApplySavedLanguage(dados.GameLanguage);
         }
         else
         {
