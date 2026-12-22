@@ -133,8 +133,10 @@ public class LevelManager : MonoBehaviour
     {
         _HUDManager.JogoIniciado();
 
-        _waveCount = SaveManager.Instance.dados.MaxWave;
-        BestWaveBefore = _waveCount;
+        // Recomeça uma onda antes do recorde, para o jogador aquecer antes
+        // de chegar de novo onde parou (nunca abaixo da onda 1)
+        BestWaveBefore = SaveManager.Instance.dados.MaxWave;
+        _waveCount = Mathf.Max(1, BestWaveBefore - 1);
         SaveManager.Instance.dados.ActualWave = _waveCount;
         SaveManager.Instance.SalvarJogo();
 
