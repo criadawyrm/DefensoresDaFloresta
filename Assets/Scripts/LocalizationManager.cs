@@ -69,6 +69,13 @@ public static class LocalizationManager
 
         { "level_prefix",     new string[] { "Atual: ", "Current: " } }, // Adicionado os dois pontos para ficar alinhado com o preço
         { "price_prefix",     new string[] { "Preço: ", "Cost: " } },
+        { "settings_title",   new string[] { "Configurações", "Settings" } },
+        { "store_title",      new string[] { "UPGRADES", "UPGRADES" } },
+        { "btn_reset",        new string[] { "RESETAR\nTESTE", "RESET\nTEST" } },
+        { "max_level",        new string[] { "MÁX", "MAX" } },
+        { "debug_enemy_damage",    new string[] { "Dano Lenhador: ", "Lumberjack Dmg: " } },
+        { "debug_enemy_speed",     new string[] { "Vel. Lenhador: ", "Lumberjack Spd: " } },
+        { "debug_enemy_fire_rate", new string[] { "Cadência Lenhador: ", "Lumberjack Fire Rate: " } },
         { "slider_music",     new string[] { "Volume da Música", "Music Volume" } }, // Removido o dois pontos para padronizar
         { "slider_sfx",       new string[] { "Volume dos Efeitos", "SFX Volume" } }, // Removido o dois pontos para padronizar
         { "settings_give_up_btn",   new string[] { "Desistir", "Give Up" } }, // Ajustado para Title Case

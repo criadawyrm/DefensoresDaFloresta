@@ -1580,6 +1580,7 @@ GameObject:
   - component: {fileID: 4334023472646525122}
   - component: {fileID: 8920087718232311755}
   - component: {fileID: 8277966185643764733}
+  - component: {fileID: 228355989445507485}
   m_Layer: 5
   m_Name: Title
   m_TagString: Untagged
@@ -3352,3 +3353,16 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &228355989445507485
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4719975197788709030}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72a82e850cec3424daa2dd3ea3780069, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _localizationKey: settings_title

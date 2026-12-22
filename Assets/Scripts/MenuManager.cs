@@ -31,6 +31,9 @@ public class MenuManager : MonoBehaviour
             // Lê o bilhete. Se for igual a 1, significa que o jogador apertou o botão na tela de Game Over
             if (SaveManager.Instance.dados.OpenUpgradesOnLoad == 1)
             {
+                // Bilhete usado: limpa para não abrir a loja de novo na próxima vez
+                SaveManager.Instance.dados.OpenUpgradesOnLoad = 0;
+                SaveManager.Instance.SalvarJogo();
                 _storePanel.SetActive(true);
             }
             else

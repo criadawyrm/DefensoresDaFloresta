@@ -90,12 +90,12 @@ public class StoreUI : MonoBehaviour
 
         int axeCost = up.GetDowngradeCostAxeSpeed(up.AxeSpeedLevel);
         _axeSpeedValueText.text = $"{LocalizationManager.Get("down_axe_speed")}\n-{up.GetAxeSpeedReductionPercent()}%";
-        _axeSpeedPriceText.text = up.IsAxeSpeedMaxed ? "MAX" : axeCost.ToString();
+        _axeSpeedPriceText.text = up.IsAxeSpeedMaxed ? LocalizationManager.Get("max_level") : axeCost.ToString();
         _btnAxeSpeed.interactable = !up.IsAxeSpeedMaxed && totalCoins >= axeCost;
 
         int lumberjackCost = up.GetDowngradeCostLumberjackSpeed(up.LumberjackSpeedLevel);
         _lumberjackSpeedValueText.text = $"{LocalizationManager.Get("down_lumberjack_speed")}\n-{up.GetLumberjackSpeedReductionPercent()}%";
-        _lumberjackSpeedPriceText.text = up.IsLumberjackSpeedMaxed ? "MAX" : lumberjackCost.ToString();
+        _lumberjackSpeedPriceText.text = up.IsLumberjackSpeedMaxed ? LocalizationManager.Get("max_level") : lumberjackCost.ToString();
         _btnLumberjackSpeed.interactable = !up.IsLumberjackSpeedMaxed && totalCoins >= lumberjackCost;
 
 
@@ -118,7 +118,13 @@ public class StoreUI : MonoBehaviour
     }
     public void ClosePanel()
     {
-        _storePanel.SetActive(false);
+        // Volta para o menu principal. Vindo do Game Over, o menu principal
+        // não estava ligado e, ao fechar a loja, sobrava só o fundo azul da câmera.
+        MenuManager menu = FindFirstObjectByType<MenuManager>();
+        if (menu != null)
+            menu.OnBackButtonClicked();
+        else
+            _storePanel.SetActive(false);
     }
 
     public void BuyArcherHp() { UpgradeManager.Instance.BuyUpgrade("ArcherHp"); }

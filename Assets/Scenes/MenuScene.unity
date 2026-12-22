@@ -1792,6 +1792,7 @@ GameObject:
   - component: {fileID: 559837859}
   - component: {fileID: 559837861}
   - component: {fileID: 559837860}
+  - component: {fileID: 153710184}
   m_Layer: 5
   m_Name: Txt_Titulo
   m_TagString: Untagged
@@ -8369,6 +8370,7 @@ GameObject:
   - component: {fileID: 2088312740}
   - component: {fileID: 2088312742}
   - component: {fileID: 2088312741}
+  - component: {fileID: 1692467581}
   m_Layer: 5
   m_Name: Text (TMP)
   m_TagString: Untagged
@@ -8744,3 +8746,29 @@ SceneRoots:
   - {fileID: 1702761562}
   - {fileID: 676271544}
   - {fileID: 347609774}
+--- !u!114 &153710184
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 559837858}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72a82e850cec3424daa2dd3ea3780069, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _localizationKey: store_title
+--- !u!114 &1692467581
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2088312739}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72a82e850cec3424daa2dd3ea3780069, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _localizationKey: btn_reset

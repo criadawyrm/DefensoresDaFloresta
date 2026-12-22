@@ -23,6 +23,7 @@ public class Shooter : MonoBehaviour
     [SerializeField] private string _attackSpeedParameter = "AttackSpeed";
 
     private Animator _animator;
+    private Vector3 _visualsBaseScale = Vector3.one;
     private int _waveCount = 1;
     private TipoFlecha _poderAtivo = TipoFlecha.Normal;
 
@@ -31,6 +32,7 @@ public class Shooter : MonoBehaviour
         if (_characterVisuals != null)
         {
             _animator = _characterVisuals.GetComponent<Animator>();
+            _visualsBaseScale = _characterVisuals.localScale;
         }
 
         if (_animator == null)
@@ -116,8 +118,12 @@ public class Shooter : MonoBehaviour
 
         if (_characterVisuals != null)
         {
+            // Tranco ao soltar: proporcional ao tamanho do personagem. Antes era
+            // -0,2 fixo, e com o arqueiro em escala 0,15 a escala ficava negativa
+            // por um instante (o sprite sumia/virava: parecia piscar).
             _characterVisuals.DOComplete();
-            _characterVisuals.DOPunchScale(new Vector3(-0.2f, -0.2f, 0f), 0.2f, 5, 1f)
+            _characterVisuals.localScale = _visualsBaseScale;
+            _characterVisuals.DOPunchScale(Vector3.Scale(_visualsBaseScale, new Vector3(-0.12f, -0.12f, 0f)), 0.2f, 4, 1f)
                              .SetLink(_characterVisuals.gameObject);
         }
 

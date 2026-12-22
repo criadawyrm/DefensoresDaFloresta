@@ -136,9 +136,9 @@ public class HUDManager : MonoBehaviour
         // Mathf.CeilToInt arredonda sempre para cima (29.1 vira 30) para o relógio ficar bonito
         int seconds = Mathf.CeilToInt(timeRemaining);
 
-        _enemyDamage.text = $"Dano Lenhador:{SaveManager.Instance.dados.EnemyDamage.ToString()}";
-        _enemySpeed.text = $"Vel. Lenhador:{SaveManager.Instance.dados.EnemySpeed.ToString()}";
-        _enemyFireRate.text = $"Fire Rate. Lenhador:{SaveManager.Instance.dados.EnemyFireRate.ToString()}";
+        _enemyDamage.text = $"{LocalizationManager.Get("debug_enemy_damage")}{SaveManager.Instance.dados.EnemyDamage.ToString()}";
+        _enemySpeed.text = $"{LocalizationManager.Get("debug_enemy_speed")}{SaveManager.Instance.dados.EnemySpeed.ToString()}";
+        _enemyFireRate.text = $"{LocalizationManager.Get("debug_enemy_fire_rate")}{SaveManager.Instance.dados.EnemyFireRate.ToString()}";
 
         if (_statusJogo == Enums.Statusjogo.JogoIniciado || _statusJogo == Enums.Statusjogo.OndaFinalizada)
         {
