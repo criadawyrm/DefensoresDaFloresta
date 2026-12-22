@@ -5,7 +5,8 @@ using UnityEngine;
 // O Enum das flechas (pode ficar no mesmo arquivo para organizar)
 public enum TipoFlecha
 {
-    Normal = 0, Fogo = 1, Veneno = 2, Raio = 3
+    // Os números ficam fixos: são as posições nos arrays do save.
+    Normal = 0, Fogo = 1, Veneno = 2, Raio = 3, Gelo = 4
 }
 
 // Essa tag é obrigatória para o Unity conseguir transformar a classe em JSON
@@ -15,8 +16,12 @@ public class DadosDoJogador
     public int moedas = 0;
     public int nivelDano = 1;
     public int nivelVelocidade = 1;
-    public bool[] flechasCompradas = new bool[4];
+    // Flechas de Poder: arrays indexados pelo TipoFlecha (0 = Normal, sem uso)
+    public bool[] flechasCompradas = new bool[5];
     public TipoFlecha flechaEquipada = TipoFlecha.Normal;
+    public int[] flechaNivelDano = { 1, 1, 1, 1, 1 };
+    public int[] flechaNivelDuracao = { 1, 1, 1, 1, 1 };
+    public int[] flechaNivelRecarga = { 1, 1, 1, 1, 1 };
 
     // NOVO: Adicionamos os volumes aqui! 
     // Começando com 1f (100%) para ser o padrão da primeira vez que jogar.

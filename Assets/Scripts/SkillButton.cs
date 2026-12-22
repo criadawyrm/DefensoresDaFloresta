@@ -1,63 +1,128 @@
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
+// Botão da Flecha de Poder na batalha.
+// Pronto → (toque) → Ativo durante a Duração → Recarga → Pronto
 public class SkillButton : MonoBehaviour
 {
+    private enum Estado { Pronto, Ativo, Recarga }
+
     [Header("Configurações UI")]
     [SerializeField] private Button _button;
+    [Tooltip("Imagem do botão que mostra o ícone da flecha equipada.")]
+    [SerializeField] private Image _icone;
     [Tooltip("Uma imagem preta com transparência (Alpha) que fica por cima do botão. O 'Image Type' dela deve ser 'Filled'.")]
     [SerializeField] private Image _cooldownOverlay;
 
-    [Header("Atributos da Habilidade")]
-    [SerializeField] private float _baseCooldownTime = 15f; // 15 segundos para carregar
+    [Header("Ícones (na ordem: Fogo, Veneno, Raio, Gelo)")]
+    [SerializeField] private Sprite _iconeFogo;
+    [SerializeField] private Sprite _iconeVeneno;
+    [SerializeField] private Sprite _iconeRaio;
+    [SerializeField] private Sprite _iconeGelo;
 
-    private float _currentCooldown = 0f;
-    private bool _isReady = true;
+    [Header("Teste")]
+    [Tooltip("Enquanto a loja das flechas não está pronta: escolha aqui a flecha para testar. Normal = usa a flecha equipada no save (sem flecha, o botão some).")]
+    [SerializeField] private TipoFlecha _flechaDeTeste = TipoFlecha.Fogo;
+
+    private TipoFlecha _tipo;
+    private Estado _estado = Estado.Pronto;
+    private float _tempo;
+    private float _tempoTotal;
+    private LevelManager _levelManager;
+    private Tween _pulso;
+    private Vector3 _escalaBase;
 
     private void Start()
     {
-        // Garante que o botão já comece pronto para usar
-        _cooldownOverlay.fillAmount = 0f;
-        _isReady = true;
+        _tipo = _flechaDeTeste != TipoFlecha.Normal ? _flechaDeTeste : FlechasDePoder.Equipada();
+        if (_tipo == TipoFlecha.Normal)
+        {
+            gameObject.SetActive(false); // nenhuma flecha de poder equipada
+            return;
+        }
+
+        _levelManager = FindFirstObjectByType<LevelManager>();
+        _escalaBase = transform.localScale;
+
+        Sprite icone = IconeDe(_tipo);
+        if (_icone != null && icone != null) _icone.sprite = icone;
+
+        FicarPronto();
     }
 
     private void Update()
     {
-        if (!_isReady)
+        if (_estado == Estado.Pronto) return;
+
+        _tempo -= Time.deltaTime; // pausa junto com o jogo (timeScale 0)
+
+        if (_estado == Estado.Ativo)
         {
-            // Diminui o tempo
-            _currentCooldown -= Time.deltaTime;
-
-            // Atualiza a "tampinha" preta do botão descendo/subindo
-            _cooldownOverlay.fillAmount = _currentCooldown / _baseCooldownTime;
-
-            if (_currentCooldown <= 0f)
-            {
-                _isReady = true;
-                _button.interactable = true;
-            }
+            if (_tempo <= 0f) ComecarRecarga();
+        }
+        else // Recarga
+        {
+            _cooldownOverlay.fillAmount = Mathf.Clamp01(_tempo / _tempoTotal);
+            if (_tempo <= 0f) FicarPronto();
         }
     }
 
-    // Função que será chamada no OnClick() do botão na Unity
+    // Chamado no OnClick() do botão
     public void OnSkillClicked()
     {
-        if (!_isReady) return;
+        if (_estado != Estado.Pronto) return;
 
-        // 1. Inicia o Cooldown
-        _isReady = false;
-        _currentCooldown = _baseCooldownTime;
+        _estado = Estado.Ativo;
+        _tempoTotal = _tempo = FlechasDePoder.Duracao(_tipo);
         _button.interactable = false;
+        _cooldownOverlay.fillAmount = 0f;
+
+        if (_levelManager != null) _levelManager.SetArcherPower(_tipo);
+
+        // Pulsa enquanto a flecha está ativa
+        _pulso?.Kill();
+        transform.localScale = _escalaBase;
+        _pulso = transform.DOScale(_escalaBase * 1.12f, 0.35f).SetLoops(-1, LoopType.Yoyo).SetEase(Ease.InOutSine).SetLink(gameObject);
+    }
+
+    private void ComecarRecarga()
+    {
+        if (_levelManager != null) _levelManager.SetArcherPower(TipoFlecha.Normal);
+
+        _pulso?.Kill();
+        transform.localScale = _escalaBase;
+
+        _estado = Estado.Recarga;
+        _tempoTotal = _tempo = FlechasDePoder.Recarga(_tipo);
         _cooldownOverlay.fillAmount = 1f;
+    }
 
-        // 2. Avisa o LevelManager que o próximo tiro será de fogo!
-        LevelManager levelManager = FindFirstObjectByType<LevelManager>();
-        if (levelManager != null)
+    private void FicarPronto()
+    {
+        _estado = Estado.Pronto;
+        _button.interactable = true;
+        _cooldownOverlay.fillAmount = 0f;
+
+        // "Ploc" avisando que está pronto de novo
+        transform.DOComplete();
+        transform.DOPunchScale(Vector3.one * 0.15f, 0.3f, 6, 1f).SetLink(gameObject);
+    }
+
+    private Sprite IconeDe(TipoFlecha tipo)
+    {
+        switch (tipo)
         {
-            levelManager.ActivateFireArrow();
+            case TipoFlecha.Fogo: return _iconeFogo;
+            case TipoFlecha.Veneno: return _iconeVeneno;
+            case TipoFlecha.Raio: return _iconeRaio;
+            case TipoFlecha.Gelo: return _iconeGelo;
+            default: return null;
         }
+    }
 
-        // Toca um sonzinho de ativação (se quiser)
-        // AudioManager.Instance.PlaySFX(AudioManager.Instance.skillActivateClip);
+    private void OnDestroy()
+    {
+        _pulso?.Kill();
     }
 }

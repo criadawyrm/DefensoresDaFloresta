@@ -24,7 +24,7 @@ public class Shooter : MonoBehaviour
 
     private Animator _animator;
     private int _waveCount = 1;
-    private bool _isNextShotFire = false;
+    private TipoFlecha _poderAtivo = TipoFlecha.Normal;
 
     private void Awake()
     {
@@ -84,12 +84,12 @@ public class Shooter : MonoBehaviour
         _waveCount = wave;
     }
 
-    public void SetNextShotAsFire()
+    // Enquanto a Flecha de Poder estiver ativa, todos os tiros saem com ela.
+    // O SkillButton volta para Normal quando a duração acaba.
+    public void SetPower(TipoFlecha poder)
     {
         if (!_isEnemy)
-        {
-            _isNextShotFire = true;
-        }
+            _poderAtivo = poder;
     }
 
     // 1. Chamado pelo seu sistema de cadência de tiro: apenas inicia a animação
@@ -153,10 +153,7 @@ public class Shooter : MonoBehaviour
             }
         }
 
-        bool isSpecialAttack = _isNextShotFire;
-        _isNextShotFire = false;
-
         Projectile proj = pool.Get();
-        proj.Init(_firePoint.position, direction, finalSpeed, pool, finalDamage, isSpecialAttack);
+        proj.Init(_firePoint.position, direction, finalSpeed, pool, finalDamage, _isEnemy ? TipoFlecha.Normal : _poderAtivo);
     }
 }

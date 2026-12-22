@@ -23,16 +23,19 @@ public class Projectile : MonoBehaviour
         _originalLayer = gameObject.layer;
     }
 
-    // --- MUDANÇA: Recebe se o ataque é especial (Flecha de Fogo) ---
-    public void Init(Vector2 position, Vector2 direction, float speed, IObjectPool<Projectile> pool, int damage, bool isSpecialAttack = false)
+    // Flecha de Poder deste disparo (Normal para flecha comum e machado)
+    private TipoFlecha _poder;
+    public TipoFlecha Poder => _poder;
+
+    public void Init(Vector2 position, Vector2 direction, float speed, IObjectPool<Projectile> pool, int damage, TipoFlecha poder = TipoFlecha.Normal)
     {
         transform.position = position;
         _direction = direction;
         _speed = speed;
         _pool = pool;
 
-        // Se for um ataque especial (Flecha de fogo), aplica um bônus monstruoso de dano! (Dobro)
-        _damage = isSpecialAttack ? damage * 2 : damage;
+        _poder = poder;
+        _damage = FlechasDePoder.DanoDoDisparo(poder, damage);
 
         _hasHit = false;
         _isReflected = false;
@@ -44,7 +47,7 @@ public class Projectile : MonoBehaviour
         // Pede para o ProjectileVisuals alterar a aparência baseado no tipo de tiro
         if (_visuals != null)
         {
-            _visuals.OnSpawn(isSpecialAttack);
+            _visuals.OnSpawn(poder);
         }
     }
 

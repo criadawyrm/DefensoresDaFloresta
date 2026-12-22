@@ -1,0 +1,114 @@
+using UnityEngine;
+
+// Regras e números das Flechas de Poder, num lugar só.
+// Os níveis comprados na loja ficam no save (DadosDoJogador); aqui só as fórmulas.
+//
+// Como funciona na batalha:
+// - O jogador leva UMA flecha equipada.
+// - Ao tocar no botão, os 3 arqueiros atiram a flecha de poder durante a Duração.
+// - Depois começa a Recarga; quando termina, o botão libera de novo.
+public static class FlechasDePoder
+{
+    public const int Total = 5; // posições nos arrays do save (0 = Normal)
+
+    // ---------- Valores base (nível 1) ----------
+    private const float DuracaoBase = 5f;
+    private const float DuracaoPorNivel = 0.5f;
+    private const float RecargaMinima = 8f;
+    private const float RecargaPorNivel = 1f;
+
+    // Fogo
+    private const float FogoMultiplicadorBase = 2f;
+    private const float FogoMultiplicadorPorNivel = 0.25f;
+
+    public static float RecargaBase(TipoFlecha tipo)
+    {
+        switch (tipo)
+        {
+            case TipoFlecha.Raio: return 25f;
+            default: return 20f;
+        }
+    }
+
+    // ---------- Fórmulas com os níveis do save ----------
+
+    public static float Duracao(TipoFlecha tipo)
+    {
+        return DuracaoBase + DuracaoPorNivel * (Nivel(Dados()?.flechaNivelDuracao, tipo) - 1);
+    }
+
+    public static float Recarga(TipoFlecha tipo)
+    {
+        return Mathf.Max(RecargaMinima, RecargaBase(tipo) - RecargaPorNivel * (Nivel(Dados()?.flechaNivelRecarga, tipo) - 1));
+    }
+
+    public static int NivelDano(TipoFlecha tipo) => Nivel(Dados()?.flechaNivelDano, tipo);
+
+    public static float MultiplicadorFogo()
+    {
+        return FogoMultiplicadorBase + FogoMultiplicadorPorNivel * (NivelDano(TipoFlecha.Fogo) - 1);
+    }
+
+    // Dano de um disparo de flecha, já com o efeito da flecha de poder
+    public static int DanoDoDisparo(TipoFlecha poder, int danoBase)
+    {
+        switch (poder)
+        {
+            case TipoFlecha.Fogo:
+                // Garante pelo menos +1, mesmo com dano base baixo
+                return Mathf.Max(danoBase + 1, Mathf.RoundToInt(danoBase * MultiplicadorFogo()));
+            default:
+                return danoBase;
+        }
+    }
+
+    public static TipoFlecha Equipada()
+    {
+        DadosDoJogador d = Dados();
+        if (d == null) return TipoFlecha.Normal;
+        return Comprada(d.flechaEquipada) ? d.flechaEquipada : TipoFlecha.Normal;
+    }
+
+    public static bool Comprada(TipoFlecha tipo)
+    {
+        if (tipo == TipoFlecha.Normal) return true;
+        DadosDoJogador d = Dados();
+        return d != null && d.flechasCompradas != null && (int)tipo < d.flechasCompradas.Length && d.flechasCompradas[(int)tipo];
+    }
+
+    // ---------- Save ----------
+
+    // Saves antigos tinham arrays menores (sem o Gelo) ou nenhum nível.
+    public static void GarantirDados(DadosDoJogador d)
+    {
+        if (d == null) return;
+        d.flechasCompradas = Redimensionar(d.flechasCompradas, false);
+        d.flechaNivelDano = RedimensionarNiveis(d.flechaNivelDano);
+        d.flechaNivelDuracao = RedimensionarNiveis(d.flechaNivelDuracao);
+        d.flechaNivelRecarga = RedimensionarNiveis(d.flechaNivelRecarga);
+        d.flechasCompradas[(int)TipoFlecha.Normal] = true;
+    }
+
+    private static DadosDoJogador Dados() => SaveManager.Instance != null ? SaveManager.Instance.dados : null;
+
+    private static int Nivel(int[] niveis, TipoFlecha tipo)
+    {
+        int i = (int)tipo;
+        if (niveis == null || i >= niveis.Length) return 1;
+        return Mathf.Max(1, niveis[i]);
+    }
+
+    private static bool[] Redimensionar(bool[] a, bool padrao)
+    {
+        bool[] b = new bool[Total];
+        for (int i = 0; i < Total; i++) b[i] = a != null && i < a.Length ? a[i] : padrao;
+        return b;
+    }
+
+    private static int[] RedimensionarNiveis(int[] a)
+    {
+        int[] b = new int[Total];
+        for (int i = 0; i < Total; i++) b[i] = a != null && i < a.Length ? Mathf.Max(1, a[i]) : 1;
+        return b;
+    }
+}

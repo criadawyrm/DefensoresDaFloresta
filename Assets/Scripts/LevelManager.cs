@@ -570,15 +570,13 @@ public class LevelManager : MonoBehaviour
         return false;
     }
 
-    public void ActivateFireArrow()
+    // Liga (ou desliga, com Normal) a Flecha de Poder nos 3 arqueiros
+    public void SetArcherPower(TipoFlecha poder)
     {
-        // Percorre todos os arqueiros aliados e diz a eles que o próximo tiro será de fogo
         foreach (var archer in _allyArchers)
         {
             if (archer != null)
-            {
-                archer.SetNextShotAsFire();
-            }
+                archer.SetPower(poder);
         }
     }
 

@@ -1784,7 +1784,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: cd1df249699d5584c984c0be589aa023, type: 3}
+  m_Sprite: {fileID: 406208309, guid: ab00f84a116870a4e81a433b1f1d4757, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1815,8 +1815,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _button: {fileID: 515836501}
+  _icone: {fileID: 515836502}
   _cooldownOverlay: {fileID: 430544278}
-  _baseCooldownTime: 15
+  _iconeFogo: {fileID: 406208309, guid: ab00f84a116870a4e81a433b1f1d4757, type: 3}
+  _iconeVeneno: {fileID: -825502382, guid: ab00f84a116870a4e81a433b1f1d4757, type: 3}
+  _iconeRaio: {fileID: 1082369666, guid: ab00f84a116870a4e81a433b1f1d4757, type: 3}
+  _iconeGelo: {fileID: -1088749777, guid: ab00f84a116870a4e81a433b1f1d4757, type: 3}
+  _flechaDeTeste: 1
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0

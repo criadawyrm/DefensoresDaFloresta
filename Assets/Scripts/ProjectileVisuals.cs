@@ -34,8 +34,7 @@ public class ProjectileVisuals : MonoBehaviour
         }
     }
 
-    // MUDANÇA: Agora recebe o aviso se é um ataque especial!
-    public void OnSpawn(bool isSpecialAttack = false)
+    public void OnSpawn(TipoFlecha poder = TipoFlecha.Normal)
     {
         if (_visualsRoot == null) return;
 
@@ -49,7 +48,7 @@ public class ProjectileVisuals : MonoBehaviour
         // --- MÁGICA DA TROCA DE SPRITE ---
         if (_spriteRenderer != null)
         {
-            if (isSpecialAttack && _fireSprite != null)
+            if (poder == TipoFlecha.Fogo && _fireSprite != null)
             {
                 _spriteRenderer.sprite = _fireSprite; // Pega fogo!
             }

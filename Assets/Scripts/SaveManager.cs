@@ -41,6 +41,7 @@ public class SaveManager : MonoBehaviour
         if (jsonSalvo != "")
         {
             dados = JsonUtility.FromJson<DadosDoJogador>(jsonSalvo);
+            FlechasDePoder.GarantirDados(dados); // saves antigos não tinham o Gelo nem os níveis
         }
         else
         {
