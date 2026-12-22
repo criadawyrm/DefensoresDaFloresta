@@ -1230,7 +1230,7 @@ BoxCollider2D:
   m_IsTrigger: 0
   m_UsedByEffector: 0
   m_UsedByComposite: 0
-  m_Offset: {x: -1, y: 10.35}
+  m_Offset: {x: -0.5, y: 10.35}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0, y: 0}
@@ -1241,7 +1241,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 5, y: 2.5}
+  m_Size: {x: 7, y: 2.5}
   m_EdgeRadius: 0
 --- !u!50 &381230610
 Rigidbody2D:
@@ -6349,7 +6349,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2390555640200939338, guid: f050e09e66894c94ba33c36790826712, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -2.5
+      value: -2.2
       objectReference: {fileID: 0}
     - target: {fileID: 2390555640200939338, guid: f050e09e66894c94ba33c36790826712, type: 3}
       propertyPath: m_LocalPosition.y
@@ -6445,7 +6445,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2390555640200939338, guid: f050e09e66894c94ba33c36790826712, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 2.5
+      value: 2.2
       objectReference: {fileID: 0}
     - target: {fileID: 2390555640200939338, guid: f050e09e66894c94ba33c36790826712, type: 3}
       propertyPath: m_LocalPosition.y

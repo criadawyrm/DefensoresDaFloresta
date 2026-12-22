@@ -25,6 +25,8 @@ public class LevelManager : MonoBehaviour
     [SerializeField] private float _spawnStartY = 4f;
     [Tooltip("Distância entre as trilhas (as 3 trilhas ficam em -X, 0 e +X).")]
     [SerializeField] private float _spacingX = 2.5f;
+    [Tooltip("Quanto os lenhadores das trilhas da ponta andam para dentro, para ficarem no meio da trilha de terra. 0 = alinhados com arqueiros e Pajé.")]
+    [SerializeField] private float _enemySideLaneInset = 0.3f;
 
     [Header("Aparição em Fileiras (1 lenhador por trilha)")]
     [Tooltip("Distância vertical entre uma fileira e a próxima na onda 1. Use pelo menos a altura de um lenhador, para não se sobreporem.")]
@@ -366,7 +368,9 @@ public class LevelManager : MonoBehaviour
     private void SpawnEnemyInLane(int lane)
     {
         Enemy enemy = _enemyPool.Get();
-        enemy.transform.position = new Vector2((lane - 1) * _spacingX, _spawnY);
+        // Trilhas da ponta: um pouco para dentro (lane 0 → +inset, lane 2 → −inset)
+        float x = (lane - 1) * (_spacingX - _enemySideLaneInset);
+        enemy.transform.position = new Vector2(x, _spawnY);
 
         // Manda a onda atual para o lenhador saber o quão forte deve ficar
         enemy.Spawn(_waveCount);
