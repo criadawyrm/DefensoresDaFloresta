@@ -563,6 +563,22 @@ public class LevelManager : MonoBehaviour
         return null;
     }
 
+    // Flecha de Raio: lenhadores na tela, na mesma trilha de laneX (de baixo para cima).
+    // Quem ainda está entrando, acima da tela, fica de fora.
+    public void GetVisibleEnemiesInLane(float laneX, List<Enemy> result)
+    {
+        result.Clear();
+        float halfLane = _spacingX * 0.5f;
+        float topLimit = _screenTopY - 0.2f;
+        foreach (Enemy e in _activeEnemies)
+        {
+            if (e == null || !e.gameObject.activeInHierarchy) continue;
+            Vector3 p = e.transform.position;
+            if (p.y < topLimit && Mathf.Abs(p.x - laneX) < halfLane) result.Add(e);
+        }
+        result.Sort((a, b) => a.transform.position.y.CompareTo(b.transform.position.y));
+    }
+
     private bool HasVisibleEnemyInLane(float laneX)
     {
         float visibleY = _screenTopY - _visibleMargin;

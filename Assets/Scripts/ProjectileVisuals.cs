@@ -17,6 +17,9 @@ public class ProjectileVisuals : MonoBehaviour
     [Tooltip("Opcional. Sem sprite próprio, a Flecha de Veneno usa a flecha comum pintada de verde.")]
     [SerializeField] private Sprite _poisonSprite;
     [SerializeField] private Color _poisonTint = new Color(0.55f, 1f, 0.4f, 1f);
+    [Tooltip("Opcional. Sem sprite próprio, a Flecha de Raio usa a flecha comum pintada de roxo.")]
+    [SerializeField] private Sprite _lightningSprite;
+    [SerializeField] private Color _lightningTint = new Color(0.8f, 0.6f, 1f, 1f);
 
     private Tween _spinTween;
     private Vector3 _baseScale;
@@ -64,6 +67,8 @@ public class ProjectileVisuals : MonoBehaviour
                 AplicarVisual(_iceSprite, _iceTint);
             else if (poder == TipoFlecha.Veneno)
                 AplicarVisual(_poisonSprite, _poisonTint);
+            else if (poder == TipoFlecha.Raio)
+                AplicarVisual(_lightningSprite, _lightningTint);
             else if (_normalSprite != null)
             {
                 _spriteRenderer.sprite = _normalSprite; // Flecha comum

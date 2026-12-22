@@ -190,6 +190,18 @@ public class Enemy : MonoBehaviour
         _spriteRenderer.color = CorBase;
     }
 
+    // Flecha de Raio: dano com um "choque" lilás no lugar do piscar vermelho
+    public void TakeLightningDamage(int damage)
+    {
+        TakeDamage(damage);
+        if (_currentHp <= 0) return;
+
+        _spriteRenderer.DOComplete();
+        _spriteRenderer.DOColor(new Color(0.85f, 0.7f, 1f, 1f), 0.05f).SetLoops(4, LoopType.Yoyo).ChangeStartValue(CorBase);
+    }
+
+    public SpriteRenderer SpriteVisual => _spriteRenderer;
+
     public void TakeDamage(int damage)
     {
         if (_currentHp <= 0) return;

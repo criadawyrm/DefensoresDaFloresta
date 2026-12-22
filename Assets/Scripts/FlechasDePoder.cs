@@ -91,6 +91,9 @@ public static class FlechasDePoder
             case TipoFlecha.Fogo:
                 // Garante pelo menos +1, mesmo com dano base baixo
                 return Mathf.Max(danoBase + 1, Mathf.RoundToInt(danoBase * MultiplicadorFogo()));
+            case TipoFlecha.Raio:
+                // Cada lenhador da trilha leva o dano da flecha, +1 por nível de Dano
+                return danoBase + (NivelDano(TipoFlecha.Raio) - 1);
             default:
                 return danoBase;
         }

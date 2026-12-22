@@ -111,7 +111,12 @@ public class Projectile : MonoBehaviour
             else if (collision.CompareTag("Enemy"))
             {
                 _hasHit = true;
-                if (collision.TryGetComponent(out Enemy enemy))
+                if (collision.TryGetComponent(out Enemy enemy) && _poder == TipoFlecha.Raio)
+                {
+                    // Raio: atinge todos os lenhadores da trilha que estão na tela
+                    RaioEfeito.Disparar(enemy, transform.position, _damage);
+                }
+                else if (enemy != null)
                 {
                     // Gelo: deixa lento antes do dano, para o piscar vermelho voltar ao azul
                     if (_poder == TipoFlecha.Gelo)

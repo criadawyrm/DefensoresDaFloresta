@@ -16,6 +16,8 @@ public class AudioManager : MonoBehaviour
     public AudioClip allyDeathClip;
     public AudioClip treeHitClip;
     public AudioClip parryClip;
+    [Tooltip("Opcional: som do raio (Flecha de Raio). Sem ele, toca só o som de acerto.")]
+    public AudioClip lightningClip;
     public AudioClip buyUpgradeClip;
 
     private void Awake()
