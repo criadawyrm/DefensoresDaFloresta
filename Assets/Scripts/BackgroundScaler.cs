@@ -1,18 +1,15 @@
 using UnityEngine;
 
-// Ajusta o fundo para cobrir a tela sem distorcer o desenho.
-// - A largura da imagem sempre ocupa a largura da tela, para as trilhas do
-//   desenho baterem com as trilhas do jogo (-2,5 / 0 / +2,5).
-// - A imagem fica presa no topo da tela (a mata escura de onde vêm os
-//   lenhadores). Embaixo, a Sumaúma cobre o que sobrar.
-// - Só em telas muito compridas, se nem a árvore cobrir o buraco, a imagem
-//   cresce (cortando um pouco das laterais).
+// Ajusta a tela de batalha (fundo + Sumaúma numa pintura só) sem distorcer.
+// - A largura da imagem ocupa a largura da tela, para as trilhas do desenho
+//   baterem com as do jogo (-2,5 / 0 / +2,5).
+// - A base da imagem fica presa na base da tela (a árvore fica sempre embaixo,
+//   atrás dos arqueiros). Em telas mais curtas, o excesso sai pelo topo.
+// - Em telas mais compridas que a imagem, ela cresce para cobrir tudo
+//   (cortando um pouco das laterais).
 [RequireComponent(typeof(SpriteRenderer))]
 public class BackgroundScaler : MonoBehaviour
 {
-    [Tooltip("Altura, a partir da base da tela, que a árvore já cobre (unidades). O fundo não precisa chegar até lá.")]
-    [SerializeField] private float _alturaCobertaPelaArvore = 7f;
-
     private void Start()
     {
         SpriteRenderer spriteRenderer = GetComponent<SpriteRenderer>();
@@ -27,18 +24,17 @@ public class BackgroundScaler : MonoBehaviour
 
         // Mesma escala nos dois eixos: nunca distorce
         float scale = cameraWidth / spriteSize.x;
-        float alturaNecessaria = cameraHeight - _alturaCobertaPelaArvore;
-        if (spriteSize.y * scale < alturaNecessaria)
-            scale = alturaNecessaria / spriteSize.y;
+        if (spriteSize.y * scale < cameraHeight)
+            scale = cameraHeight / spriteSize.y;
 
         transform.localScale = new Vector3(scale, scale, 1f);
 
-        // Prende o topo da imagem no topo da tela (o pivô do sprite é o centro)
+        // Prende a base da imagem na base da tela (o pivô do sprite é o centro)
         float alturaFinal = spriteSize.y * scale;
-        float topoDaTela = cam.transform.position.y + cam.orthographicSize;
+        float baseDaTela = cam.transform.position.y - cam.orthographicSize;
         transform.position = new Vector3(
             cam.transform.position.x,
-            topoDaTela - alturaFinal / 2f,
+            baseDaTela + alturaFinal / 2f,
             transform.position.z);
     }
 }

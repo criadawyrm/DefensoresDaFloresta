@@ -7,7 +7,7 @@ public class Tree : MonoBehaviour
     private int _currentHp;
 
     [Header("Visual por estado de vida")]
-    [Tooltip("SpriteRenderer que mostra a árvore (objeto Visuals).")]
+    [Tooltip("SpriteRenderer que mostra a árvore. Hoje é o fundo da batalha (Environment_Background), que troca a tela inteira.")]
     [SerializeField] private SpriteRenderer _visual;
     [SerializeField] private Sprite _spriteSaudavel;   // vida acima de 67%
     [SerializeField] private Sprite _spriteFerida;     // de 67% até 34%
