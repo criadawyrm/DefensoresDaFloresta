@@ -11,6 +11,9 @@ public class ProjectileVisuals : MonoBehaviour
     [SerializeField] private SpriteRenderer _spriteRenderer;
     [SerializeField] private Sprite _normalSprite;
     [SerializeField] private Sprite _fireSprite;
+    [Tooltip("Opcional. Sem sprite próprio, a Flecha de Gelo usa a flecha comum pintada de azul.")]
+    [SerializeField] private Sprite _iceSprite;
+    [SerializeField] private Color _iceTint = new Color(0.55f, 0.85f, 1f, 1f);
 
     private Tween _spinTween;
     private Vector3 _baseScale;
@@ -48,9 +51,21 @@ public class ProjectileVisuals : MonoBehaviour
         // --- MÁGICA DA TROCA DE SPRITE ---
         if (_spriteRenderer != null)
         {
+            _spriteRenderer.color = Color.white;
+
             if (poder == TipoFlecha.Fogo && _fireSprite != null)
             {
                 _spriteRenderer.sprite = _fireSprite; // Pega fogo!
+            }
+            else if (poder == TipoFlecha.Gelo)
+            {
+                if (_iceSprite != null)
+                    _spriteRenderer.sprite = _iceSprite;
+                else
+                {
+                    _spriteRenderer.sprite = _normalSprite != null ? _normalSprite : _fallbackSprite;
+                    _spriteRenderer.color = _iceTint;
+                }
             }
             else if (_normalSprite != null)
             {

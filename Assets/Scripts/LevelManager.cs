@@ -450,7 +450,8 @@ public class LevelManager : MonoBehaviour
             Vector3 pos = enemy.transform.position;
             // Entrada rápida: enquanto ainda está saindo do topo da tela, desce
             // bem mais rápido, para não demorar a aparecer
-            pos.y -= pos.y > visibleY ? step * _entrySpeedMultiplier : step;
+            float enemyStep = step * enemy.SpeedMultiplier; // Flecha de Gelo
+            pos.y -= pos.y > visibleY ? enemyStep * _entrySpeedMultiplier : enemyStep;
             enemy.transform.position = pos;
 
             if (pos.y <= _criticalYThreshold)

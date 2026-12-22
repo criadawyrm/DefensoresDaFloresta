@@ -21,6 +21,13 @@ public static class FlechasDePoder
     private const float FogoMultiplicadorBase = 2f;
     private const float FogoMultiplicadorPorNivel = 0.25f;
 
+    // Gelo: lentidão no lenhador atingido
+    private const float GeloLentidaoBase = 0.40f;      // 40% mais lento
+    private const float GeloLentidaoPorNivel = 0.05f;  // +5% por nível de Dano
+    private const float GeloLentidaoMaxima = 0.70f;
+    private const float GeloTempoBase = 3f;            // segundos lento
+    private const float GeloTempoPorNivel = 0.5f;      // +0,5 s por nível de Duração
+
     public static float RecargaBase(TipoFlecha tipo)
     {
         switch (tipo)
@@ -47,6 +54,18 @@ public static class FlechasDePoder
     public static float MultiplicadorFogo()
     {
         return FogoMultiplicadorBase + FogoMultiplicadorPorNivel * (NivelDano(TipoFlecha.Fogo) - 1);
+    }
+
+    // Quanto da velocidade o lenhador perde (0,4 = 40% mais lento)
+    public static float GeloLentidao()
+    {
+        return Mathf.Min(GeloLentidaoMaxima, GeloLentidaoBase + GeloLentidaoPorNivel * (NivelDano(TipoFlecha.Gelo) - 1));
+    }
+
+    // Quanto tempo o lenhador fica lento. O upgrade Duração também aumenta este tempo.
+    public static float GeloTempoNoInimigo()
+    {
+        return GeloTempoBase + GeloTempoPorNivel * (Nivel(Dados()?.flechaNivelDuracao, TipoFlecha.Gelo) - 1);
     }
 
     // Dano de um disparo de flecha, já com o efeito da flecha de poder

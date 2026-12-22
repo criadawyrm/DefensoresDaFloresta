@@ -38,6 +38,16 @@ public class Enemy : MonoBehaviour
     private int _variantFrameCount;
     private float _walkAnimTime;
 
+    // Flecha de Gelo: lentidão temporária
+    private static readonly Color CorCongelado = new Color(0.55f, 0.8f, 1f, 1f);
+    private float _slowTimer;
+    private float _slowFactor = 1f;
+
+    // Multiplicador de velocidade deste lenhador (1 = normal). O LevelManager
+    // usa para mover, e a caminhada anima no mesmo ritmo.
+    public float SpeedMultiplier => _slowTimer > 0f ? _slowFactor : 1f;
+    private Color CorBase => _slowTimer > 0f ? CorCongelado : Color.white;
+
     // Escala do Visuals definida no prefab (para o tamanho ajustado no editor valer no jogo)
     private Vector3 _visualsBaseScale = Vector3.one;
 
@@ -67,11 +77,22 @@ public class Enemy : MonoBehaviour
 
         // Cada lenhador começa num quadro diferente, para não andarem todos sincronizados
         _walkAnimTime = UnityEngine.Random.Range(0f, frames);
+        _slowTimer = 0f;
         _spriteRenderer.sprite = _lumberjackSprites[_variantFirstFrame + (int)_walkAnimTime];
     }
 
     private void Update()
     {
+        if (_slowTimer > 0f)
+        {
+            _slowTimer -= Time.deltaTime;
+            if (_slowTimer <= 0f)
+            {
+                _spriteRenderer.DOComplete();
+                _spriteRenderer.DOColor(Color.white, 0.25f); // descongela
+            }
+        }
+
         if (_variantFrameCount <= 1) return;
 
         // A animação acompanha a velocidade de caminhada (downgrade da loja),
@@ -79,6 +100,7 @@ public class Enemy : MonoBehaviour
         float speedFactor = 1f;
         if (UpgradeManager.Instance != null)
             speedFactor = UpgradeManager.Instance.GetLumberjackSpeedMultiplier();
+        speedFactor *= SpeedMultiplier;
 
         _walkAnimTime += Time.deltaTime * _walkFps * speedFactor;
         if (_walkAnimTime >= _variantFrameCount) _walkAnimTime -= _variantFrameCount;
@@ -94,6 +116,7 @@ public class Enemy : MonoBehaviour
         // Volta ao tamanho do prefab (antes forçava 1 e desfazia o ajuste de tamanho)
         _spriteRenderer.transform.localScale = _visualsBaseScale;
         _spriteRenderer.color = Color.white;
+        _slowTimer = 0f;
 
         int baseHp = 3;
         _maxHp = baseHp + ((currentWave - 1) * 2);
@@ -107,6 +130,19 @@ public class Enemy : MonoBehaviour
         {
             _healthDisplay.UpdateHealth(_currentHp);
         }
+    }
+
+    // Flecha de Gelo. velocidade: fração da velocidade que sobra (0,6 = 40% mais lento).
+    // Um novo acerto renova o tempo; não acumula lentidão.
+    public void ApplySlow(float velocidade, float duracao)
+    {
+        if (_currentHp <= 0) return;
+
+        _slowFactor = Mathf.Clamp(velocidade, 0.05f, 1f);
+        _slowTimer = Mathf.Max(_slowTimer, duracao);
+
+        _spriteRenderer.DOComplete();
+        _spriteRenderer.color = CorCongelado;
     }
 
     public void TakeDamage(int damage)
@@ -138,8 +174,9 @@ public class Enemy : MonoBehaviour
         OnHealthChanged?.Invoke(_currentHp, _maxHp);
 
         // Juice: pisca vermelho ao tomar dano
+        // (volta para a cor base: branco, ou azul se estiver congelado)
         _spriteRenderer.DOComplete();
-        _spriteRenderer.DOColor(Color.red, 0.1f).SetLoops(2, LoopType.Yoyo).ChangeStartValue(Color.white);
+        _spriteRenderer.DOColor(Color.red, 0.1f).SetLoops(2, LoopType.Yoyo).ChangeStartValue(CorBase);
 
         if (_currentHp <= 0)
         {

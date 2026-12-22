@@ -112,7 +112,12 @@ public class Projectile : MonoBehaviour
             {
                 _hasHit = true;
                 if (collision.TryGetComponent(out Enemy enemy))
-                    enemy.TakeDamage(_damage); // Aqui a flecha aplica o Dano do Upgrade (e dobrado se for especial)!
+                {
+                    // Gelo: deixa lento antes do dano, para o piscar vermelho voltar ao azul
+                    if (_poder == TipoFlecha.Gelo)
+                        enemy.ApplySlow(1f - FlechasDePoder.GeloLentidao(), FlechasDePoder.GeloTempoNoInimigo());
+                    enemy.TakeDamage(_damage); // dano do upgrade (e da flecha de poder)
+                }
                 ReturnToPool();
             }
             else if (collision.CompareTag("Boundary"))
