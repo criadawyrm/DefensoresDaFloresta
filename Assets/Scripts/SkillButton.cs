@@ -23,7 +23,7 @@ public class SkillButton : MonoBehaviour
 
     [Header("Teste")]
     [Tooltip("Enquanto a loja das flechas não está pronta: escolha aqui a flecha para testar. Normal = usa a flecha equipada no save (sem flecha, o botão some).")]
-    [SerializeField] private TipoFlecha _flechaDeTeste = TipoFlecha.Fogo;
+    [SerializeField] private TipoFlecha _flechaDeTeste = TipoFlecha.Normal;
 
     private TipoFlecha _tipo;
     private Estado _estado = Estado.Pronto;
@@ -35,10 +35,18 @@ public class SkillButton : MonoBehaviour
 
     private void Start()
     {
-        _tipo = _flechaDeTeste != TipoFlecha.Normal ? _flechaDeTeste : FlechasDePoder.Equipada();
+        // Normal = usa a flecha equipada na loja (só se ela foi comprada)
+        if (_flechaDeTeste != TipoFlecha.Normal)
+            _tipo = _flechaDeTeste;
+        else
+        {
+            TipoFlecha equipada = FlechasDePoder.Equipada();
+            _tipo = FlechasDePoder.Comprada(equipada) ? equipada : TipoFlecha.Normal;
+        }
+
         if (_tipo == TipoFlecha.Normal)
         {
-            gameObject.SetActive(false); // nenhuma flecha de poder equipada
+            gameObject.SetActive(false); // nenhuma flecha de poder comprada/equipada
             return;
         }
 

@@ -1823,7 +1823,7 @@ MonoBehaviour:
   _iconeVeneno: {fileID: -825502382, guid: ab00f84a116870a4e81a433b1f1d4757, type: 3}
   _iconeRaio: {fileID: 1082369666, guid: ab00f84a116870a4e81a433b1f1d4757, type: 3}
   _iconeGelo: {fileID: -1088749777, guid: ab00f84a116870a4e81a433b1f1d4757, type: 3}
-  _flechaDeTeste: 3
+  _flechaDeTeste: 0
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
