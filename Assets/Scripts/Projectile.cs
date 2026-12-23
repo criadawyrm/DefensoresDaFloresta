@@ -83,7 +83,7 @@ public class Projectile : MonoBehaviour
             {
                 _hasHit = true;
                 if (collision.TryGetComponent(out Enemy enemy))
-                    enemy.TakeDamage(_damage * 2); // Aplica o Dano Duplo com base no dano original!
+                    enemy.TakeReflectedDamage(_damage * 2); // Dano Duplo; também quebra o escudo
                 ReturnToPool();
             }
             else if (collision.CompareTag("Boundary"))

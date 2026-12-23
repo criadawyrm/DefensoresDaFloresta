@@ -28,4 +28,12 @@ public class DamagePopupManager : MonoBehaviour
         DamagePopup popup = _pool.Get();
         popup.Setup(amount, position, _pool, isCritical);
     }
+
+    // Texto no lugar do número (ex.: "BLOQUEADO")
+    public void ShowText(string texto, Vector3 position)
+    {
+        DamagePopup popup = _pool.Get();
+        popup.Setup(0, position, _pool, false);
+        popup.SetText(texto);
+    }
 }

@@ -296,6 +296,7 @@ public class LevelManager : MonoBehaviour
     {
         _waveCount++;
         _spawnedThisWave = 0;
+        _chefeNestaOnda = false;
         _spawnTimer += CurrentRowInterval * _waveBreatherRows;
         for (int lane = 0; lane < LaneCount; lane++)
             _laneTimers[lane] += CurrentRowInterval * _waveBreatherRows;
@@ -326,6 +327,7 @@ public class LevelManager : MonoBehaviour
         CurrentState = GameState.Resting;
         _stateTimer = timeToRest; // Usa o tempo que foi passado para ele
         _spawnedThisWave = 0;
+        _chefeNestaOnda = false;
 
         // Mostra quantos lenhadores a primeira onda vai ter
         OnEnemiesRemainingChanged?.Invoke(EnemiesRemaining);
@@ -365,6 +367,19 @@ public class LevelManager : MonoBehaviour
         LogDebug($"Fileira com {toSpawn} — {_spawnedThisWave}/{_totalEnemiesPerWave}");
     }
 
+    // Chefe: 1 por onda nas ondas múltiplas de 5, quando metade da onda já entrou
+    private bool _chefeNestaOnda;
+
+    private TipoLenhador EscolherTipo()
+    {
+        if (TiposDeLenhador.OndaDeChefe(_waveCount) && !_chefeNestaOnda && _spawnedThisWave >= _totalEnemiesPerWave / 2)
+        {
+            _chefeNestaOnda = true;
+            return TipoLenhador.Chefe;
+        }
+        return TiposDeLenhador.Sortear(_waveCount);
+    }
+
     private void SpawnEnemyInLane(int lane)
     {
         Enemy enemy = _enemyPool.Get();
@@ -373,7 +388,7 @@ public class LevelManager : MonoBehaviour
         enemy.transform.position = new Vector2(x, _spawnY);
 
         // Manda a onda atual para o lenhador saber o quão forte deve ficar
-        enemy.Spawn(_waveCount);
+        enemy.Spawn(_waveCount, EscolherTipo());
 
         // Sem isso o Shooter ficava sempre na onda 1 e a velocidade
         // do machado nunca aumentava
@@ -456,7 +471,19 @@ public class LevelManager : MonoBehaviour
             // Entrada rápida: enquanto ainda está saindo do topo da tela, desce
             // bem mais rápido, para não demorar a aparecer
             float enemyStep = step * enemy.SpeedMultiplier; // Flecha de Gelo
-            pos.y -= pos.y > visibleY ? enemyStep * _entrySpeedMultiplier : enemyStep;
+            float novoY = pos.y - (pos.y > visibleY ? enemyStep * _entrySpeedMultiplier : enemyStep);
+
+            // Sem ultrapassar: o mais rápido (motosserra) encosta em quem está à frente na trilha
+            Enemy frente = EnemyAheadInLane(enemy, pos);
+            if (frente != null)
+            {
+                float folga = 1.1f * Mathf.Max(enemy.transform.localScale.y, frente.transform.localScale.y);
+                float limite = frente.transform.position.y + folga;
+                if (pos.y >= limite) novoY = Mathf.Max(novoY, limite);
+                else novoY = pos.y; // já está colado: espera
+            }
+
+            pos.y = novoY;
             enemy.transform.position = pos;
 
             if (pos.y <= _criticalYThreshold)
@@ -552,6 +579,24 @@ public class LevelManager : MonoBehaviour
         }
     }
 
+    // Lenhador logo à frente (abaixo) na mesma trilha, ou null
+    private Enemy EnemyAheadInLane(Enemy enemy, Vector3 pos)
+    {
+        Enemy melhor = null;
+        float melhorY = float.MinValue;
+        foreach (Enemy e in _activeEnemies)
+        {
+            if (e == enemy) continue;
+            Vector3 p = e.transform.position;
+            if (p.y < pos.y && p.y > melhorY && Mathf.Abs(p.x - pos.x) < 0.5f)
+            {
+                melhor = e;
+                melhorY = p.y;
+            }
+        }
+        return melhor;
+    }
+
     private Enemy PickVisibleEnemy()
     {
         int count = _activeEnemies.Count;
@@ -559,7 +604,7 @@ public class LevelManager : MonoBehaviour
         for (int k = 0; k < count; k++)
         {
             Enemy e = _activeEnemies[(start + k) % count];
-            if (e.transform.position.y < _screenTopY - _visibleMargin) return e;
+            if (e.Arremessa && e.transform.position.y < _screenTopY - _visibleMargin) return e;
         }
         return null;
     }

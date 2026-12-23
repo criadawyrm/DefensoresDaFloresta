@@ -8,6 +8,11 @@ public class DamagePopup : MonoBehaviour
     [SerializeField] private TextMeshPro _textMesh; // Atenção: É o TextMeshPro normal, não o de UI!
     private IObjectPool<DamagePopup> _pool;
 
+    public void SetText(string texto)
+    {
+        _textMesh.text = texto;
+    }
+
     public void Setup(int damageAmount, Vector3 spawnPosition, IObjectPool<DamagePopup> pool, bool isCritical = false)
     {
         _pool = pool;

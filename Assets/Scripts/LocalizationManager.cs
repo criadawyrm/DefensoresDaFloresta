@@ -124,6 +124,8 @@ public static class LocalizationManager
         { "daily_claim",        new string[] { "PEGAR", "CLAIM" } },
         { "daily_claimed",      new string[] { "PEGO", "CLAIMED" } },
         { "daily_close",        new string[] { "FECHAR", "CLOSE" } },
+        { "shield_blocked",     new string[] { "BLOQUEADO", "BLOCKED" } },
+        { "shield_broken",      new string[] { "ESCUDO QUEBRADO!", "SHIELD BROKEN!" } },
         { "combo_label",        new string[] { "COMBO", "COMBO" } },
         { "combo_bonus",        new string[] { "+{0}% diamantes", "+{0}% diamonds" } },
         { "store_title_arrows", new string[] { "FLECHAS DE PODER", "POWER ARROWS" } },

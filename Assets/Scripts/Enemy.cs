@@ -23,6 +23,16 @@ public class Enemy : MonoBehaviour
     [Tooltip("Quadros por segundo da caminhada na velocidade base. Acompanha o downgrade de velocidade.")]
     [SerializeField] private float _walkFps = 8f;
 
+    [Header("Tipos especiais (arte opcional)")]
+    [Tooltip("Quadros de caminhada do lenhador com motosserra. Vazio = lenhador comum pintado (provisório).")]
+    [SerializeField] private Sprite[] _spritesMotosserra;
+    [SerializeField] private Sprite[] _spritesEscudo;
+    [SerializeField] private Sprite[] _spritesChefe;
+    [Tooltip("Cores provisórias enquanto os tipos não têm arte própria")]
+    [SerializeField] private Color _corMotosserra = new Color(1f, 0.65f, 0.5f, 1f);
+    [SerializeField] private Color _corEscudo = new Color(0.65f, 0.75f, 0.95f, 1f);
+    [SerializeField] private Color _corChefe = new Color(0.85f, 0.55f, 0.55f, 1f);
+
     public event Action<Enemy> OnDied;
     public event Action<int, int> OnHealthChanged;
     public int CoinReward { get; private set; } = 2;
@@ -33,7 +43,17 @@ public class Enemy : MonoBehaviour
 
     private int _currentHp;
 
+    // Tipo do lenhador (comum, motosserra, escudo, chefe)
+    public TipoLenhador Tipo { get; private set; } = TipoLenhador.Comum;
+    public bool Arremessa => Tipo != TipoLenhador.Motosserra; // motosserra só corre
+    public bool EscudoAtivo { get; private set; }
+    private float _velocidadeTipo = 1f;
+    private Color _corTipo = Color.white;
+    private Vector3 _rootBaseScale = Vector3.one;
+    private float _proximoAvisoBloqueio;
+
     // Caminhada: qual tipo de lenhador foi sorteado e em que ponto da animação está
+    private Sprite[] _quadros;
     private int _variantFirstFrame;
     private int _variantFrameCount;
     private float _walkAnimTime;
@@ -45,7 +65,7 @@ public class Enemy : MonoBehaviour
 
     // Multiplicador de velocidade deste lenhador (1 = normal). O LevelManager
     // usa para mover, e a caminhada anima no mesmo ritmo.
-    public float SpeedMultiplier => _slowTimer > 0f ? _slowFactor : 1f;
+    public float SpeedMultiplier => (_slowTimer > 0f ? _slowFactor : 1f) * _velocidadeTipo;
     // Flecha de Veneno: dano contínuo
     private static readonly Color CorEnvenenado = new Color(0.6f, 1f, 0.45f, 1f);
     private float _poisonTimer;
@@ -54,7 +74,7 @@ public class Enemy : MonoBehaviour
     private int _poisonDamage;
 
     // Cor de fundo do lenhador: gelo tem prioridade, depois veneno
-    private Color CorBase => _slowTimer > 0f ? CorCongelado : (_poisonTimer > 0f ? CorEnvenenado : Color.white);
+    private Color CorBase => _slowTimer > 0f ? CorCongelado : (_poisonTimer > 0f ? CorEnvenenado : _corTipo);
 
     // Escala do Visuals definida no prefab (para o tamanho ajustado no editor valer no jogo)
     private Vector3 _visualsBaseScale = Vector3.one;
@@ -65,6 +85,7 @@ public class Enemy : MonoBehaviour
 
         if (_spriteRenderer != null)
             _visualsBaseScale = _spriteRenderer.transform.localScale;
+        _rootBaseScale = transform.localScale;
     }
 
     private void OnEnable()
@@ -80,6 +101,7 @@ public class Enemy : MonoBehaviour
         int variants = _lumberjackSprites.Length / frames;
         int variant = UnityEngine.Random.Range(0, variants);
 
+        _quadros = _lumberjackSprites;
         _variantFirstFrame = variant * frames;
         _variantFrameCount = frames;
 
@@ -87,7 +109,7 @@ public class Enemy : MonoBehaviour
         _walkAnimTime = UnityEngine.Random.Range(0f, frames);
         _slowTimer = 0f;
         _poisonTimer = 0f;
-        _spriteRenderer.sprite = _lumberjackSprites[_variantFirstFrame + (int)_walkAnimTime];
+        _spriteRenderer.sprite = _quadros[_variantFirstFrame + (int)_walkAnimTime];
     }
 
     private void Update()
@@ -134,25 +156,27 @@ public class Enemy : MonoBehaviour
         if (_walkAnimTime >= _variantFrameCount) _walkAnimTime -= _variantFrameCount;
 
         int frame = Mathf.Min((int)_walkAnimTime, _variantFrameCount - 1);
-        _spriteRenderer.sprite = _lumberjackSprites[_variantFirstFrame + frame];
+        _spriteRenderer.sprite = _quadros[_variantFirstFrame + frame];
     }
 
     // Chamado pelo LevelManager quando uma onda começar
-    public void Spawn(int currentWave)
+    public void Spawn(int currentWave, TipoLenhador tipo = TipoLenhador.Comum)
     {
         _spriteRenderer.transform.DOKill();
         // Volta ao tamanho do prefab (antes forçava 1 e desfazia o ajuste de tamanho)
         _spriteRenderer.transform.localScale = _visualsBaseScale;
-        _spriteRenderer.color = Color.white;
         _slowTimer = 0f;
         _poisonTimer = 0f;
 
         int baseHp = 3;
         _maxHp = baseHp + ((currentWave - 1) * 2);
-        _currentHp = _maxHp;
 
         // Escalonamento de recompensa! (Onda 1 = 2, Onda 2 = 4, Onda 3 = 6...)
         CoinReward = 2 + ((currentWave - 1) * 2);
+
+        AplicarTipo(tipo);
+        _currentHp = _maxHp;
+        _spriteRenderer.color = _corTipo;
 
         OnHealthChanged?.Invoke(_currentHp, _maxHp);
         if (_healthDisplay != null)
@@ -161,11 +185,95 @@ public class Enemy : MonoBehaviour
         }
     }
 
+    private void AplicarTipo(TipoLenhador tipo)
+    {
+        Tipo = tipo;
+        EscudoAtivo = tipo == TipoLenhador.Escudo;
+        _velocidadeTipo = 1f;
+        transform.localScale = _rootBaseScale;
+        Sprite[] arte = null;
+        Color provisoria = Color.white;
+
+        switch (tipo)
+        {
+            case TipoLenhador.Motosserra:
+                _maxHp = Mathf.Max(1, Mathf.RoundToInt(_maxHp * TiposDeLenhador.MotosserraVida));
+                CoinReward = Mathf.RoundToInt(CoinReward * TiposDeLenhador.MotosserraDiamantes);
+                _velocidadeTipo = TiposDeLenhador.MotosserraVelocidade;
+                arte = _spritesMotosserra; provisoria = _corMotosserra;
+                break;
+            case TipoLenhador.Escudo:
+                CoinReward = Mathf.RoundToInt(CoinReward * TiposDeLenhador.EscudoDiamantes);
+                arte = _spritesEscudo; provisoria = _corEscudo;
+                break;
+            case TipoLenhador.Chefe:
+                _maxHp = Mathf.RoundToInt(_maxHp * TiposDeLenhador.ChefeVida);
+                CoinReward = Mathf.RoundToInt(CoinReward * TiposDeLenhador.ChefeDiamantes);
+                _velocidadeTipo = TiposDeLenhador.ChefeVelocidade;
+                transform.localScale = _rootBaseScale * TiposDeLenhador.ChefeTamanho;
+                arte = _spritesChefe; provisoria = _corChefe;
+                break;
+        }
+
+        // Com arte própria usa os quadros dela, sem cor; sem arte, lenhador comum pintado
+        bool temArte = arte != null && arte.Length > 0;
+        _corTipo = temArte || tipo == TipoLenhador.Comum ? Color.white : provisoria;
+        if (temArte)
+        {
+            _quadros = arte;
+            _variantFirstFrame = 0;
+            _variantFrameCount = arte.Length;
+            _walkAnimTime = UnityEngine.Random.Range(0f, arte.Length);
+            _spriteRenderer.sprite = _quadros[(int)_walkAnimTime];
+        }
+    }
+
+    // Escudo: o machado refletido pelo Pajé quebra o escudo (e causa o dano dele)
+    public void TakeReflectedDamage(int damage)
+    {
+        if (EscudoAtivo)
+        {
+            EscudoAtivo = false;
+            _corTipo = Color.white; // provisório: sem escudo, volta à cor normal
+            if (_spritesEscudo != null && _spritesEscudo.Length > 0 && _lumberjackSprites != null && _lumberjackSprites.Length > 0)
+            {
+                // Com arte própria, troca para um lenhador comum (perdeu o escudo)
+                int frames = Mathf.Clamp(_framesPerLumberjack, 1, _lumberjackSprites.Length);
+                _quadros = _lumberjackSprites;
+                _variantFirstFrame = 0;
+                _variantFrameCount = frames;
+                _walkAnimTime = 0f;
+            }
+            if (DamagePopupManager.Instance != null)
+                DamagePopupManager.Instance.ShowText(LocalizationManager.Get("shield_broken"), transform.position + Vector3.up * 0.4f);
+            if (CameraShakeManager.Instance != null)
+                CameraShakeManager.Instance.ParryShake();
+        }
+        TakeDamage(damage);
+    }
+
+    // Escudo ativo: flecha não passa
+    private void Bloquear()
+    {
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlaySFX(AudioManager.Instance.parryClip);
+
+        _spriteRenderer.transform.DOComplete();
+        _spriteRenderer.transform.DOPunchPosition(new Vector3(0f, 0.08f, 0f), 0.15f, 6, 0.5f);
+
+        // Evita encher a tela de "BLOQUEADO" quando várias flechas batem seguidas
+        if (Time.time >= _proximoAvisoBloqueio && DamagePopupManager.Instance != null)
+        {
+            _proximoAvisoBloqueio = Time.time + 0.6f;
+            DamagePopupManager.Instance.ShowText(LocalizationManager.Get("shield_blocked"), transform.position);
+        }
+    }
+
     // Flecha de Gelo. velocidade: fração da velocidade que sobra (0,6 = 40% mais lento).
     // Um novo acerto renova o tempo; não acumula lentidão.
     public void ApplySlow(float velocidade, float duracao)
     {
-        if (_currentHp <= 0) return;
+        if (_currentHp <= 0 || EscudoAtivo) return;
 
         _slowFactor = Mathf.Clamp(velocidade, 0.05f, 1f);
         _slowTimer = Mathf.Max(_slowTimer, duracao);
@@ -178,7 +286,7 @@ public class Enemy : MonoBehaviour
     // Um novo acerto renova o tempo; não acumula dano.
     public void ApplyPoison(int dano, float intervalo, float duracao)
     {
-        if (_currentHp <= 0) return;
+        if (_currentHp <= 0 || EscudoAtivo) return;
 
         bool jaEnvenenado = _poisonTimer > 0f;
         _poisonDamage = Mathf.Max(1, dano);
@@ -193,6 +301,7 @@ public class Enemy : MonoBehaviour
     // Flecha de Raio: dano com um "choque" lilás no lugar do piscar vermelho
     public void TakeLightningDamage(int damage)
     {
+        if (EscudoAtivo) { Bloquear(); return; }
         TakeDamage(damage);
         if (_currentHp <= 0) return;
 
@@ -205,6 +314,7 @@ public class Enemy : MonoBehaviour
     public void TakeDamage(int damage)
     {
         if (_currentHp <= 0) return;
+        if (EscudoAtivo) { Bloquear(); return; }
 
         if (AudioManager.Instance != null)
             AudioManager.Instance.PlaySFX(AudioManager.Instance.enemyHitClip);
