@@ -53,7 +53,7 @@ public class LoginDiarioUI : MonoBehaviour
 
         // Título e subtítulo
         NovoTexto("Titulo", quadro, LocalizationManager.Get("daily_title"), 64f, CorTitulo, new Vector2(760f, 110f), new Vector2(0f, 600f));
-        NovoTexto("Sub", quadro, LocalizationManager.Get("daily_subtitle"), 34f, Color.white, new Vector2(680f, 100f), new Vector2(0f, 455f));
+        NovoTexto("Sub", quadro, LocalizationManager.Get("daily_subtitle"), 32f, Color.white, new Vector2(620f, 100f), new Vector2(0f, 455f));
 
         // Dias 1–6 em 2 linhas de 3, dia 7 largo embaixo
         int diaHoje = LoginDiario.DiaDeHoje();
@@ -68,7 +68,7 @@ public class LoginDiarioUI : MonoBehaviour
         CriarDia(quadro, 7, diaHoje, coletados, new Vector2(650f, 230f), new Vector2(0f, -275f), true);
 
         // Botão PEGAR
-        RectTransform rtBotao = NovaImagem("BotaoPegar", quadro, _quadroDia, new Vector2(420f, 130f), new Vector2(0f, -510f));
+        RectTransform rtBotao = NovaImagem("BotaoPegar", quadro, _quadroDia, new Vector2(420f, 130f), new Vector2(0f, -540f));
         _botao = rtBotao.gameObject.AddComponent<Button>();
         _botao.targetGraphic = rtBotao.GetComponent<Image>();
         _botao.onClick.AddListener(AoTocarBotao);
@@ -97,7 +97,7 @@ public class LoginDiarioUI : MonoBehaviour
         float lado = largo ? 110f : 70f;
         NovaImagem("Icone", q, icone, new Vector2(lado, lado * 1.3f), new Vector2(largo ? -90f : 0f, largo ? -10f : 0f));
         NovoTexto("Valor", q, LoginDiario.PremioDoDia(dia).ToString(), largo ? 54f : 38f, Color.white,
-                  new Vector2(largo ? 220f : tam.x - 20f, 60f), largo ? new Vector2(90f, -10f) : new Vector2(0f, -tam.y / 2f + 58f));
+                  new Vector2(largo ? 220f : tam.x - 50f, 56f), largo ? new Vector2(90f, -10f) : new Vector2(0f, -tam.y / 2f + 58f));
 
         if (jaColetado)
         {
