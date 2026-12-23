@@ -234,16 +234,9 @@ public class Enemy : MonoBehaviour
         if (EscudoAtivo)
         {
             EscudoAtivo = false;
-            _corTipo = Color.white; // provisório: sem escudo, volta à cor normal
-            if (_spritesEscudo != null && _spritesEscudo.Length > 0 && _lumberjackSprites != null && _lumberjackSprites.Length > 0)
-            {
-                // Com arte própria, troca para um lenhador comum (perdeu o escudo)
-                int frames = Mathf.Clamp(_framesPerLumberjack, 1, _lumberjackSprites.Length);
-                _quadros = _lumberjackSprites;
-                _variantFirstFrame = 0;
-                _variantFrameCount = frames;
-                _walkAnimTime = 0f;
-            }
+            // Sem arte: some o azul provisório. Com arte: fica acinzentado (escudo rachado)
+            bool temArte = _spritesEscudo != null && _spritesEscudo.Length > 0;
+            _corTipo = temArte ? new Color(0.7f, 0.7f, 0.7f, 1f) : Color.white;
             if (DamagePopupManager.Instance != null)
                 DamagePopupManager.Instance.ShowText(LocalizationManager.Get("shield_broken"), transform.position + Vector3.up * 0.4f);
             if (CameraShakeManager.Instance != null)

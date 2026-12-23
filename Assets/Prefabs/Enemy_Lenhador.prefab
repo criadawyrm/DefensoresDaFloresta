@@ -564,3 +564,27 @@ MonoBehaviour:
   - {fileID: 2130002023, guid: 8f2e4b6a1c3d4e5f9a0b7c6d5e4f3a21, type: 3}
   _framesPerLumberjack: 6
   _walkFps: 6
+  _spritesMotosserra:
+  - {fileID: 2130003000, guid: dcffde6f6c5ab2840be44533ce7e63e7, type: 3}
+  - {fileID: 2130003001, guid: dcffde6f6c5ab2840be44533ce7e63e7, type: 3}
+  - {fileID: 2130003002, guid: dcffde6f6c5ab2840be44533ce7e63e7, type: 3}
+  - {fileID: 2130003003, guid: dcffde6f6c5ab2840be44533ce7e63e7, type: 3}
+  - {fileID: 2130003004, guid: dcffde6f6c5ab2840be44533ce7e63e7, type: 3}
+  - {fileID: 2130003005, guid: dcffde6f6c5ab2840be44533ce7e63e7, type: 3}
+  _spritesEscudo:
+  - {fileID: 2130004000, guid: 428c62b347769054ca38bb487feeee93, type: 3}
+  - {fileID: 2130004001, guid: 428c62b347769054ca38bb487feeee93, type: 3}
+  - {fileID: 2130004002, guid: 428c62b347769054ca38bb487feeee93, type: 3}
+  - {fileID: 2130004003, guid: 428c62b347769054ca38bb487feeee93, type: 3}
+  - {fileID: 2130004004, guid: 428c62b347769054ca38bb487feeee93, type: 3}
+  - {fileID: 2130004005, guid: 428c62b347769054ca38bb487feeee93, type: 3}
+  _spritesChefe:
+  - {fileID: 2130005000, guid: dfe941fc2ae46e34eb4490c739521e68, type: 3}
+  - {fileID: 2130005001, guid: dfe941fc2ae46e34eb4490c739521e68, type: 3}
+  - {fileID: 2130005002, guid: dfe941fc2ae46e34eb4490c739521e68, type: 3}
+  - {fileID: 2130005003, guid: dfe941fc2ae46e34eb4490c739521e68, type: 3}
+  - {fileID: 2130005004, guid: dfe941fc2ae46e34eb4490c739521e68, type: 3}
+  - {fileID: 2130005005, guid: dfe941fc2ae46e34eb4490c739521e68, type: 3}
+  _corMotosserra: {r: 1, g: 0.65, b: 0.5, a: 1}
+  _corEscudo: {r: 0.65, g: 0.75, b: 0.95, a: 1}
+  _corChefe: {r: 0.85, g: 0.55, b: 0.55, a: 1}
