@@ -51,6 +51,8 @@ public class ComboManager : MonoBehaviour
     {
         GameObject go = Instantiate(modelo.gameObject, modelo.transform.parent);
         go.name = "UI_Combo";
+        // Logo depois do texto de onda: fica por baixo dos painéis (pausa, game over)
+        go.transform.SetSiblingIndex(modelo.transform.GetSiblingIndex() + 1);
         foreach (LocalizedText lt in go.GetComponentsInChildren<LocalizedText>(true)) Destroy(lt);
 
         _texto = go.GetComponent<TMP_Text>();
@@ -129,7 +131,18 @@ public class ComboManager : MonoBehaviour
 
     private void Update()
     {
-        if (_texto == null || !_texto.gameObject.activeSelf || _visivelAte <= 0f) return;
+        if (_texto == null || !_texto.gameObject.activeSelf) return;
+
+        // Pausa ou game over (tempo parado de verdade): some na hora
+        if (Time.timeScale == 0f)
+        {
+            _texto.DOKill();
+            _visivelAte = 0f;
+            _texto.gameObject.SetActive(false);
+            return;
+        }
+
+        if (_visivelAte <= 0f) return;
         if (Time.time >= _visivelAte)
         {
             _visivelAte = 0f;

@@ -54,6 +54,12 @@ public class HUDManager : MonoBehaviour
         // Garante que a tela de Game Over comece escondida
         _gameOverPanel.SetActive(false);
 
+        // Textos de acompanhamento (dano, velocidade e cadência dos lenhadores):
+        // só aparecem com o MODO TESTE ligado
+        bool modoTeste = SaveManager.Instance != null && SaveManager.Instance.dados.modoTeste;
+        foreach (TMP_Text t in new[] { _enemyDamage, _enemySpeed, _enemyFireRate })
+            if (t != null) t.gameObject.SetActive(modoTeste);
+
         // Contador de combo do Pajé (usa o texto de aviso de onda como modelo)
         ComboManager.Criar(_waveText2);
 
