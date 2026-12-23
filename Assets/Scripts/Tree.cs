@@ -56,6 +56,7 @@ public class Tree : MonoBehaviour
         // Tremor forte quando a Árvore sofre dano!
         if (CameraShakeManager.Instance != null)
             CameraShakeManager.Instance.TreeDamageShake();
+        Vibracao.Forte();
 
         // NOVA LINHA: Toca o som de impacto na pedra/madeira da árvore!
         if (AudioManager.Instance != null)

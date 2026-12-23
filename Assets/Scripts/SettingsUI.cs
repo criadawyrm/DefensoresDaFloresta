@@ -24,12 +24,30 @@ public class SettingsUI : MonoBehaviour
     [Header("Idioma")]
     [SerializeField] private TMP_Dropdown _languageDropdown;
 
+    [Header("Vibração")]
+    [Tooltip("Opcional: se ficar vazio, o botão é criado sozinho abaixo do volume dos efeitos")]
+    [SerializeField] private Button _vibrationButton;
+    [SerializeField] private TMP_Text _vibrationText;
+    [SerializeField] private Vector2 _vibrationButtonPosition = new Vector2(0f, -150f);
+
     // O nome exato da sua cena de menu
     private string _menuSceneName = "MenuScene";
 
     // O OnEnable roda toda vez que o painel é ativado (quando o jogador clica para abrir)
+    private void Awake()
+    {
+        CriarBotaoVibracao();
+    }
+
+    private void OnDisable()
+    {
+        LocalizationManager.OnLanguageChanged -= AtualizarTextoVibracao;
+    }
+
     private void OnEnable()
     {
+        AtualizarTextoVibracao();
+        LocalizationManager.OnLanguageChanged += AtualizarTextoVibracao;
         // 1. Congela o jogo se estivermos na batalha
         Time.timeScale = 0f;
 
@@ -114,6 +132,68 @@ public class SettingsUI : MonoBehaviour
 
         // 3. Agora sim, com tudo salvo, voltamos para o menu em paz
         SceneManager.LoadScene(_menuSceneName);
+    }
+
+    // --- VIBRAÇÃO ---
+
+    public void OnVibrationClicked()
+    {
+        DadosDoJogador d = SaveManager.Instance.dados;
+        d.vibracaoLigada = !d.vibracaoLigada;
+        SaveManager.Instance.SalvarJogo();
+        AtualizarTextoVibracao();
+        Vibracao.Curta(); // ao ligar, já dá para sentir
+    }
+
+    private void AtualizarTextoVibracao()
+    {
+        if (_vibrationText == null || SaveManager.Instance == null) return;
+        _vibrationText.text = LocalizationManager.Get(SaveManager.Instance.dados.vibracaoLigada ? "settings_vibration_on" : "settings_vibration_off");
+    }
+
+    // Cria o botão com o mesmo visual do seletor de idioma e o texto dos sliders
+    private void CriarBotaoVibracao()
+    {
+        if (_vibrationButton == null && _languageDropdown != null && _sliderSfxText != null)
+        {
+            Image modeloFundo = _languageDropdown.GetComponent<Image>();
+            RectTransform pai = _languageDropdown.transform.parent as RectTransform;
+
+            GameObject go = new GameObject("VibrationButton", typeof(RectTransform), typeof(Image), typeof(Button));
+            RectTransform rt = go.GetComponent<RectTransform>();
+            rt.SetParent(pai, false);
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(520f, 90f);
+            rt.anchoredPosition = _vibrationButtonPosition;
+
+            Image fundo = go.GetComponent<Image>();
+            if (modeloFundo != null)
+            {
+                fundo.sprite = modeloFundo.sprite;
+                fundo.type = modeloFundo.type;
+                fundo.color = modeloFundo.color;
+                fundo.pixelsPerUnitMultiplier = modeloFundo.pixelsPerUnitMultiplier;
+            }
+
+            GameObject textoGo = Instantiate(_sliderSfxText.gameObject, rt);
+            textoGo.name = "VibrationText";
+            foreach (LocalizedText lt in textoGo.GetComponentsInChildren<LocalizedText>(true)) Destroy(lt);
+            RectTransform trt = textoGo.GetComponent<RectTransform>();
+            trt.anchorMin = Vector2.zero;
+            trt.anchorMax = Vector2.one;
+            trt.pivot = new Vector2(0.5f, 0.5f);
+            trt.offsetMin = new Vector2(10f, 5f);
+            trt.offsetMax = new Vector2(-10f, -5f);
+
+            _vibrationButton = go.GetComponent<Button>();
+            _vibrationButton.targetGraphic = fundo;
+            _vibrationText = textoGo.GetComponent<TMP_Text>();
+            _vibrationText.alignment = TextAlignmentOptions.Center;
+            _vibrationText.raycastTarget = false;
+        }
+
+        if (_vibrationButton != null)
+            _vibrationButton.onClick.AddListener(OnVibrationClicked);
     }
 
     public void OnLanguageDropdownChanged(int index)

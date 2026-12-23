@@ -208,6 +208,36 @@ public class HUDManager : MonoBehaviour
         Time.timeScale = 0f;
     }
 
+    // --- PAUSA AUTOMÁTICA ---
+    // Se o app sai da tela (ligação, notificação, troca de app) no meio da batalha,
+    // abre o menu de pausa para o jogador não perder a partida.
+    private SettingsUI _pausePanel;
+
+    private void OnApplicationPause(bool pausado)
+    {
+        if (pausado) PausarSozinho();
+    }
+
+    private void OnApplicationFocus(bool temFoco)
+    {
+#if !UNITY_EDITOR
+        // No editor, clicar fora da aba Game também tira o foco: lá só vale o OnApplicationPause
+        if (!temFoco) PausarSozinho();
+#endif
+    }
+
+    private void PausarSozinho()
+    {
+        if (Time.timeScale == 0f) return;                                  // já pausado, tutorial ou game over
+        if (_gameOverPanel != null && _gameOverPanel.activeSelf) return;
+
+        if (_pausePanel == null)
+            _pausePanel = FindFirstObjectByType<SettingsUI>(FindObjectsInactive.Include);
+
+        if (_pausePanel != null) _pausePanel.gameObject.SetActive(true);  // o painel congela o tempo
+        else Time.timeScale = 0f;
+    }
+
     // Método que será chamado pelo Botão na tela
     public void RestartGame()
     {

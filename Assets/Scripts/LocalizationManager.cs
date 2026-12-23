@@ -114,6 +114,8 @@ public static class LocalizationManager
         { "info_flecha_raio",   new string[] { "Flecha de Raio: um raio atinge todos os lenhadores da trilha.", "Lightning Arrow: a bolt hits every lumberjack in the lane." } },
         { "info_flecha_veneno",   new string[] { "Flecha de Veneno: o lenhador perde vida por alguns segundos.", "Poison Arrow: the lumberjack keeps losing health for a few seconds." } },
         { "info_flecha_gelo",   new string[] { "Flecha de Gelo: o lenhador fica mais lento por alguns segundos.", "Ice Arrow: the lumberjack slows down for a few seconds." } },
+        { "settings_vibration_on",  new string[] { "Vibração: LIGADA", "Vibration: ON" } },
+        { "settings_vibration_off", new string[] { "Vibração: DESLIGADA", "Vibration: OFF" } },
         { "combo_label",        new string[] { "COMBO", "COMBO" } },
         { "combo_bonus",        new string[] { "+{0}% diamantes", "+{0}% diamonds" } },
         { "store_title_arrows", new string[] { "FLECHAS DE PODER", "POWER ARROWS" } },

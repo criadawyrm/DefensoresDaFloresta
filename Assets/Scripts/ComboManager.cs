@@ -78,6 +78,7 @@ public class ComboManager : MonoBehaviour
 
         if (CameraShakeManager.Instance != null)
             CameraShakeManager.Instance.ParryShake();
+        Vibracao.Curta();
         StartCoroutine(PausaDeImpacto());
 
         if (Combo >= ComboMinimoVisivel) MostrarCombo();

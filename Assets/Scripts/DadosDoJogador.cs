@@ -27,6 +27,7 @@ public class DadosDoJogador
     // Começando com 1f (100%) para ser o padrão da primeira vez que jogar.
     public float volumeMusic = 1f;
     public float volumeSFX = 1f;
+    public bool vibracaoLigada = true;
 
     public float EnemyDamage;
     public float EnemySpeed;
