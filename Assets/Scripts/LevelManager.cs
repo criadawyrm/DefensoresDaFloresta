@@ -389,7 +389,8 @@ public class LevelManager : MonoBehaviour
     {
         if (_economyManager != null)
         {
-            _economyManager.AddCoins(deadEnemy.CoinReward);
+            // Combo do Pajé aumenta os diamantes (arredonda para cima: o bônus sempre aparece)
+            _economyManager.AddCoins(Mathf.CeilToInt(deadEnemy.CoinReward * ComboManager.MultiplicadorDiamantes()));
         }
 
         // Cancela a animação se ele for abatido enquanto pula

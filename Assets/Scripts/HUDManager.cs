@@ -40,6 +40,9 @@ public class HUDManager : MonoBehaviour
         // Garante que a tela de Game Over comece escondida
         _gameOverPanel.SetActive(false);
 
+        // Contador de combo do Pajé (usa o texto de aviso de onda como modelo)
+        ComboManager.Criar(_waveText2);
+
         // Exemplo de como atualizar a onda (Você chamará isso do seu LevelManager depois)
         UpdateWave(1);
     }

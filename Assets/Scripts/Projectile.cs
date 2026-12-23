@@ -72,6 +72,7 @@ public class Projectile : MonoBehaviour
                 AudioManager.Instance.PlaySFX(AudioManager.Instance.parryClip);
 
             ReflectProjectile();
+            if (ComboManager.Instance != null) ComboManager.Instance.RegistrarReflexo();
             return;
         }
 
@@ -99,6 +100,7 @@ public class Projectile : MonoBehaviour
                 _hasHit = true;
                 if (collision.TryGetComponent(out Tree tree))
                     tree.TakeDamage(_damage); // Aplica o dano na árvore
+                if (ComboManager.Instance != null) ComboManager.Instance.QuebrarCombo(); // machado passou
                 ReturnToPool();
             }
             else if (collision.CompareTag("Ally"))
@@ -106,6 +108,7 @@ public class Projectile : MonoBehaviour
                 _hasHit = true;
                 if (collision.TryGetComponent(out Ally ally))
                     ally.TakeDamage(_damage); // Aplica o dano no Aliado
+                if (ComboManager.Instance != null) ComboManager.Instance.QuebrarCombo(); // machado passou
                 ReturnToPool();
             }
             else if (collision.CompareTag("Enemy"))
