@@ -4469,6 +4469,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _storePanel: {fileID: 1313525610}
+  _ocultarComLojaAberta:
+  - {fileID: 1780641904}
+  - {fileID: 396726133}
   _totalCoinsText: {fileID: 291457801}
   _archerHpValueText: {fileID: 738381229}
   _archerDamageValueText: {fileID: 1065813378}

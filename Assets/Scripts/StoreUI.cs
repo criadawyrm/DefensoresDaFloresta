@@ -8,6 +8,10 @@ public class StoreUI : MonoBehaviour
     [Header("Painéis")]
     [SerializeField] private GameObject _storePanel;
 
+    [Header("Escondidos enquanto a loja está aberta")]
+    [Tooltip("Botões do menu que ficariam por cima ou por trás da loja (ex.: Configurações)")]
+    [SerializeField] private GameObject[] _ocultarComLojaAberta;
+
     [Header("UI de Moedas")]
     [SerializeField] private TMP_Text _totalCoinsText;
 
@@ -37,6 +41,7 @@ public class StoreUI : MonoBehaviour
 
     private void OnEnable()
     {
+        MostrarBotoesDoMenu(false);
         UpdateStoreDisplay();
         if (UpgradeManager.Instance != null)
         {
@@ -46,6 +51,7 @@ public class StoreUI : MonoBehaviour
 
     private void OnDisable()
     {
+        MostrarBotoesDoMenu(true);
         if (UpgradeManager.Instance != null)
         {
             UpgradeManager.Instance.OnUpgradesChanged -= UpdateStoreDisplay;
@@ -53,6 +59,13 @@ public class StoreUI : MonoBehaviour
     }
 
 
+
+    private void MostrarBotoesDoMenu(bool mostrar)
+    {
+        if (_ocultarComLojaAberta == null) return;
+        foreach (GameObject go in _ocultarComLojaAberta)
+            if (go != null) go.SetActive(mostrar);
+    }
 
     public void UpdateStoreDisplay()
     {
