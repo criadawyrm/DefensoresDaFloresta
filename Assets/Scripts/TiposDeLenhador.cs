@@ -11,7 +11,7 @@ public static class TiposDeLenhador
     public const float MotosserraChancePorOnda = 0.01f;
     public const float MotosserraChanceMaxima = 0.30f;
     public const float MotosserraVida = 0.6f;
-    public const float MotosserraVelocidade = 1.6f;
+    public const float MotosserraVelocidade = 2.0f;
     public const float MotosserraDiamantes = 1.5f;
 
     // ---------- Escudo: só o machado refletido quebra o escudo ----------
@@ -28,12 +28,22 @@ public static class TiposDeLenhador
     public const float ChefeDiamantes = 10f;
     public const float ChefeTamanho = 1.5f;
 
-    public static bool OndaDeChefe(int onda) => onda > 0 && onda % ChefeACadaOndas == 0;
+    // MODO TESTE: todos os tipos desde a onda 1 e chefe a cada 2 ondas, para testar rápido
+    private static bool ModoTeste => SaveManager.Instance != null && SaveManager.Instance.dados != null && SaveManager.Instance.dados.modoTeste;
+
+    public static bool OndaDeChefe(int onda) => onda > 0 && onda % (ModoTeste ? 2 : ChefeACadaOndas) == 0;
 
     // Sorteia o tipo de um lenhador comum da onda (o chefe é decidido pelo LevelManager)
     public static TipoLenhador Sortear(int onda)
     {
         float r = Random.value;
+
+        if (ModoTeste)
+        {
+            if (r < 0.25f) return TipoLenhador.Escudo;
+            if (r < 0.50f) return TipoLenhador.Motosserra;
+            return TipoLenhador.Comum;
+        }
 
         if (onda >= EscudoOndaInicial)
         {
