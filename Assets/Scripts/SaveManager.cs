@@ -62,6 +62,8 @@ public class SaveManager : MonoBehaviour
         novos.volumeMusic = dados.volumeMusic;
         novos.volumeSFX = dados.volumeSFX;
         novos.GameLanguage = dados.GameLanguage;
+        novos.vibracaoLigada = dados.vibracaoLigada;
+        novos.modoTeste = dados.modoTeste;
 
         dados = novos;
         SalvarJogo();

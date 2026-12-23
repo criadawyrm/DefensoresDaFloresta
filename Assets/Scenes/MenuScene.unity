@@ -8543,6 +8543,7 @@ MonoBehaviour:
   _splashPanel: {fileID: 1467777151}
   _mainMenuPanel: {fileID: 461961785}
   _storePanel: {fileID: 1313525610}
+  _resetButton: {fileID: 396726135}
 --- !u!4 &2096287318
 Transform:
   m_ObjectHideFlags: 0

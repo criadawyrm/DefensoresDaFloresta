@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using DG.Tweening;
 using TMPro;
+using UnityEngine.UI;
 
 public class MenuManager : MonoBehaviour
 {
@@ -19,6 +20,7 @@ public class MenuManager : MonoBehaviour
 
     private void Start()
     {
+        CriarBotaoModoTeste();
         _storePanel.SetActive(false);
         _splashPanel.SetActive(false);
         _mainMenuPanel.SetActive(false);
@@ -82,11 +84,65 @@ public class MenuManager : MonoBehaviour
 
     public void OnStoreButtonClicked()
     {
-        //TESTES
-        SaveManager.Instance.dados.moedas = 1000;
-        SaveManager.Instance.SalvarJogo();
+        // TESTE: com o modo teste ligado, abrir a loja deixa 1000 diamantes
+        if (SaveManager.Instance.dados.modoTeste)
+        {
+            SaveManager.Instance.dados.moedas = 1000;
+            SaveManager.Instance.SalvarJogo();
+        }
 
         _storePanel.SetActive(true);
+    }
+
+    // --- MODO TESTE ---
+    // Botão criado ao lado do RESET (como filho dele, para sumir junto com a loja aberta)
+    [Header("Testes")]
+    [SerializeField] private Button _resetButton;
+    private TMP_Text _modoTesteTexto;
+
+    private void CriarBotaoModoTeste()
+    {
+        if (_resetButton == null)
+        {
+            GameObject reset = GameObject.Find("Btn_Reset");
+            if (reset != null) _resetButton = reset.GetComponent<Button>();
+        }
+        if (_resetButton == null) return;
+
+        GameObject go = Instantiate(_resetButton.gameObject, _resetButton.transform);
+        go.name = "Btn_ModoTeste";
+        foreach (LocalizedText lt in go.GetComponentsInChildren<LocalizedText>(true)) Destroy(lt);
+
+        RectTransform rt = go.GetComponent<RectTransform>();
+        RectTransform pai = _resetButton.GetComponent<RectTransform>();
+        rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);
+        rt.pivot = new Vector2(0f, 1f);
+        rt.anchoredPosition = new Vector2(10f, 0f);
+        rt.sizeDelta = pai.sizeDelta;
+        rt.localScale = Vector3.one;
+
+        Button btn = go.GetComponent<Button>();
+        btn.onClick = new Button.ButtonClickedEvent(); // tira o RESET copiado
+        btn.onClick.AddListener(AlternarModoTeste);
+
+        _modoTesteTexto = go.GetComponentInChildren<TMP_Text>(true);
+        AtualizarBotaoModoTeste();
+    }
+
+    private void AlternarModoTeste()
+    {
+        DadosDoJogador d = SaveManager.Instance.dados;
+        d.modoTeste = !d.modoTeste;
+        SaveManager.Instance.SalvarJogo();
+        AtualizarBotaoModoTeste();
+    }
+
+    private void AtualizarBotaoModoTeste()
+    {
+        if (_modoTesteTexto == null) return;
+        bool ligado = SaveManager.Instance.dados.modoTeste;
+        _modoTesteTexto.text = LocalizationManager.Get(ligado ? "btn_test_mode_on" : "btn_test_mode_off");
+        _modoTesteTexto.color = ligado ? new Color(0.55f, 1f, 0.45f, 1f) : Color.white;
     }
 
     public void OnBackButtonClicked()

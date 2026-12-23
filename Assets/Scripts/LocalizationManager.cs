@@ -116,6 +116,8 @@ public static class LocalizationManager
         { "info_flecha_gelo",   new string[] { "Flecha de Gelo: o lenhador fica mais lento por alguns segundos.", "Ice Arrow: the lumberjack slows down for a few seconds." } },
         { "settings_vibration_on",  new string[] { "Vibração: LIGADA", "Vibration: ON" } },
         { "settings_vibration_off", new string[] { "Vibração: DESLIGADA", "Vibration: OFF" } },
+        { "btn_test_mode_on",   new string[] { "MODO TESTE\nLIGADO", "TEST MODE\nON" } },
+        { "btn_test_mode_off",  new string[] { "MODO TESTE\nDESLIGADO", "TEST MODE\nOFF" } },
         { "combo_label",        new string[] { "COMBO", "COMBO" } },
         { "combo_bonus",        new string[] { "+{0}% diamantes", "+{0}% diamonds" } },
         { "store_title_arrows", new string[] { "FLECHAS DE PODER", "POWER ARROWS" } },
