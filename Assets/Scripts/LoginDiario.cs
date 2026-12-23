@@ -11,7 +11,7 @@ using System.Globalization;
 public static class LoginDiario
 {
     public static readonly int[] Premios = { 20, 30, 40, 50, 60, 80, 150 };
-    public const bool PerderDiaVoltaAoInicio = true;
+    public static readonly bool PerderDiaVoltaAoInicio = true;
 
     private const string FormatoData = "yyyy-MM-dd";
 
