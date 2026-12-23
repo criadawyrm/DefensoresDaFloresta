@@ -15,6 +15,9 @@ public class MenuManager : MonoBehaviour
     [SerializeField] private GameObject _mainMenuPanel;
     [SerializeField] private GameObject _storePanel;
 
+    [Header("Login Diário")]
+    [SerializeField] private LoginDiarioUI _loginDiario;
+
     // VARIÁVEL DE CONTROLE: Lembra se a logo já foi exibida nesta sessão do jogo
     private static bool _hasShownSplash = false;
 
@@ -45,6 +48,7 @@ public class MenuManager : MonoBehaviour
             else
             {
                 _mainMenuPanel.SetActive(true);
+                MostrarLoginDiario();
             }
         }
         else
@@ -73,6 +77,7 @@ public class MenuManager : MonoBehaviour
     {
         _splashPanel.SetActive(false);
         _mainMenuPanel.SetActive(true);
+        MostrarLoginDiario();
     }
 
     // --- FUNÇÕES DOS BOTÕES ---
@@ -145,9 +150,17 @@ public class MenuManager : MonoBehaviour
         _modoTesteTexto.color = ligado ? new Color(0.55f, 1f, 0.45f, 1f) : Color.white;
     }
 
+    private void MostrarLoginDiario()
+    {
+        if (_loginDiario == null) return;
+        Canvas canvas = _mainMenuPanel.GetComponentInParent<Canvas>();
+        if (canvas != null) _loginDiario.MostrarSeDisponivel(canvas.rootCanvas.transform);
+    }
+
     public void OnBackButtonClicked()
     {
         _storePanel.SetActive(false);
         _mainMenuPanel.SetActive(true);
+        MostrarLoginDiario();
     }
 }

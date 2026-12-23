@@ -28,6 +28,8 @@ public class DadosDoJogador
     public float volumeMusic = 1f;
     public float volumeSFX = 1f;
     public bool vibracaoLigada = true;
+    public int loginDiaSequencia = 0;      // último dia (1-7) do login diário coletado
+    public string loginUltimaData = "";    // data da última coleta (yyyy-MM-dd)
     public bool modoTeste = false; // TESTE: abrir a loja dá 1000 diamantes
 
     public float EnemyDamage;

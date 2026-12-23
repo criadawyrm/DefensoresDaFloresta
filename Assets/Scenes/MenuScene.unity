@@ -8519,6 +8519,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2096287318}
   - component: {fileID: 2096287317}
+  - component: {fileID: 2096287320}
   m_Layer: 0
   m_Name: MenuManager
   m_TagString: Untagged
@@ -8544,6 +8545,7 @@ MonoBehaviour:
   _mainMenuPanel: {fileID: 461961785}
   _storePanel: {fileID: 1313525610}
   _resetButton: {fileID: 396726135}
+  _loginDiario: {fileID: 2096287320}
 --- !u!4 &2096287318
 Transform:
   m_ObjectHideFlags: 0
@@ -8786,3 +8788,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _localizationKey: btn_reset
+--- !u!114 &2096287320
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2096287316}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cdcf627c2929442db01a8dd373b76c59, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _fundo: {fileID: 21300000, guid: 2ff258da465a3e2409a6fc3656047323, type: 3}
+  _quadroDia: {fileID: 2113682878, guid: 959581bf4dc8d39468f809503cec029e, type: 3}
+  _diamante: {fileID: 21300000, guid: 73816150dbc44ba4e90e9ae876b16108, type: 3}
+  _premioDia7: {fileID: 0}
+  _modeloTexto: {fileID: 559837860}
