@@ -1,5 +1,6 @@
 using UnityEngine;
 using System;
+using System.Collections.Generic;
 using DG.Tweening;
 
 [RequireComponent(typeof(BoxCollider2D))]
@@ -57,6 +58,7 @@ public class Enemy : MonoBehaviour
     private int _variantFirstFrame;
     private int _variantFrameCount;
     private float _walkAnimTime;
+    private int _quadroAtual = -1; // evita trocar o sprite quando o quadro não mudou
 
     // Flecha de Gelo: lentidão temporária
     private static readonly Color CorCongelado = new Color(0.55f, 0.8f, 1f, 1f);
@@ -109,7 +111,8 @@ public class Enemy : MonoBehaviour
         _walkAnimTime = UnityEngine.Random.Range(0f, frames);
         _slowTimer = 0f;
         _poisonTimer = 0f;
-        _spriteRenderer.sprite = _quadros[_variantFirstFrame + (int)_walkAnimTime];
+        _quadroAtual = _variantFirstFrame + (int)_walkAnimTime;
+        _spriteRenderer.sprite = _quadros[_quadroAtual];
     }
 
     private void Update()
@@ -155,14 +158,19 @@ public class Enemy : MonoBehaviour
         _walkAnimTime += Time.deltaTime * _walkFps * speedFactor;
         if (_walkAnimTime >= _variantFrameCount) _walkAnimTime -= _variantFrameCount;
 
-        int frame = Mathf.Min((int)_walkAnimTime, _variantFrameCount - 1);
-        _spriteRenderer.sprite = _quadros[_variantFirstFrame + frame];
+        int frame = _variantFirstFrame + Mathf.Min((int)_walkAnimTime, _variantFrameCount - 1);
+        if (frame != _quadroAtual)
+        {
+            _quadroAtual = frame;
+            _spriteRenderer.sprite = _quadros[frame];
+        }
     }
 
     // Chamado pelo LevelManager quando uma onda começar
     public void Spawn(int currentWave, TipoLenhador tipo = TipoLenhador.Comum)
     {
         _spriteRenderer.transform.DOKill();
+        _spriteRenderer.DOKill(); // piscar de cor que sobrou de quando ele morreu
         // Volta ao tamanho do prefab (antes forçava 1 e desfazia o ajuste de tamanho)
         _spriteRenderer.transform.localScale = _visualsBaseScale;
         _slowTimer = 0f;
@@ -224,7 +232,8 @@ public class Enemy : MonoBehaviour
             _variantFirstFrame = 0;
             _variantFrameCount = arte.Length;
             _walkAnimTime = UnityEngine.Random.Range(0f, arte.Length);
-            _spriteRenderer.sprite = _quadros[(int)_walkAnimTime];
+            _quadroAtual = (int)_walkAnimTime;
+            _spriteRenderer.sprite = _quadros[_quadroAtual];
         }
     }
 
@@ -344,6 +353,47 @@ public class Enemy : MonoBehaviour
         }
     }
 
+    // Efeito de morte reaproveitado: antes criava e destruía um sistema de
+    // partículas a cada lenhador derrotado (pesado no celular). Agora cada efeito
+    // se desliga sozinho quando termina e volta a ser usado na próxima morte.
+    // Separado por prefab, caso algum tipo de lenhador ganhe um efeito próprio.
+    private static readonly Dictionary<ParticleSystem, List<ParticleSystem>> _efeitosDeMorte =
+        new Dictionary<ParticleSystem, List<ParticleSystem>>();
+
+    private void TocarEfeitoDeMorte()
+    {
+        if (_deathVFXPrefab == null) return;
+
+        List<ParticleSystem> lista;
+        if (!_efeitosDeMorte.TryGetValue(_deathVFXPrefab, out lista))
+        {
+            lista = new List<ParticleSystem>();
+            _efeitosDeMorte[_deathVFXPrefab] = lista;
+        }
+
+        ParticleSystem efeito = null;
+        for (int i = lista.Count - 1; i >= 0; i--)
+        {
+            ParticleSystem p = lista[i];
+            if (p == null) { lista.RemoveAt(i); continue; } // a cena foi trocada
+            if (!p.gameObject.activeSelf) { efeito = p; break; }
+        }
+
+        if (efeito == null)
+        {
+            efeito = Instantiate(_deathVFXPrefab, transform.position, Quaternion.identity);
+            ParticleSystem.MainModule main = efeito.main;
+            main.stopAction = ParticleSystemStopAction.Disable; // desliga em vez de destruir
+            lista.Add(efeito);
+            return; // o recém-criado já toca sozinho (Play On Awake)
+        }
+
+        efeito.transform.position = transform.position;
+        efeito.gameObject.SetActive(true);
+        efeito.Clear(true);
+        efeito.Play(true);
+    }
+
     private void Die()
     {
         // Tenta matar a animação do Shooter (se ele tiver um)
@@ -359,8 +409,7 @@ public class Enemy : MonoBehaviour
         if (AudioManager.Instance != null)
             AudioManager.Instance.PlaySFX(AudioManager.Instance.enemyDeathClip);
 
-        if (_deathVFXPrefab != null)
-            Instantiate(_deathVFXPrefab, transform.position, Quaternion.identity);
+        TocarEfeitoDeMorte();
 
         gameObject.SetActive(false);
         OnDied?.Invoke(this);

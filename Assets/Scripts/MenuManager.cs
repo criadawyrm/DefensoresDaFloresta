@@ -142,7 +142,9 @@ public class MenuManager : MonoBehaviour
 
         _modoTesteTexto = go.GetComponentInChildren<TMP_Text>(true);
         AtualizarBotaoModoTeste();
+#if UNITY_EDITOR
         Debug.Log("[Modo Teste] Botão criado abaixo do RESET. Modo teste: " + (SaveManager.Instance.dados.modoTeste ? "LIGADO" : "DESLIGADO"));
+#endif
     }
 
     private void AlternarModoTeste()

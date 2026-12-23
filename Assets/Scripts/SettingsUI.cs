@@ -42,6 +42,9 @@ public class SettingsUI : MonoBehaviour
     private void OnDisable()
     {
         LocalizationManager.OnLanguageChanged -= AtualizarTextoVibracao;
+
+        // Grava o volume que o jogador acabou de ajustar
+        if (AudioManager.Instance != null) AudioManager.Instance.SalvarVolumeAgora();
     }
 
     private void OnEnable()

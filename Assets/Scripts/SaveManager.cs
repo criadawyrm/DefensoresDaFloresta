@@ -35,7 +35,11 @@ public class SaveManager : MonoBehaviour
         string json = JsonUtility.ToJson(dados);
         PlayerPrefs.SetString(chaveSave, json);
         PlayerPrefs.Save();
+#if UNITY_EDITOR
+        // Só no editor: no celular, escrever o save inteiro no log a cada
+        // gravação custava processamento à toa.
         Debug.Log("Jogo Salvo: " + json); // Ajuda muito a debugar!
+#endif
     }
 
     public void CarregarJogo()

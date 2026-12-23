@@ -3,7 +3,6 @@ using UnityEngine.UI;
 using UnityEngine.SceneManagement; // Necessário para reiniciar a fase
 using TMPro;
 using DG.Tweening;
-using System.Xml.Serialization;
 
 public class HUDManager : MonoBehaviour
 {
@@ -34,6 +33,21 @@ public class HUDManager : MonoBehaviour
     [SerializeField] private TMP_Text _enemyFireRate;
 
     private Enums.Statusjogo _statusJogo;
+
+    // Valores que já estão na tela. O relógio chama UpdateTimerUI a cada quadro,
+    // e montar textos novos a cada quadro enche a memória de lixo (o celular
+    // engasga quando limpa). Agora o texto só é refeito quando o valor muda.
+    private int _ultimoSegundo = int.MinValue;
+    private float _ultimoDano = float.NaN;
+    private float _ultimaVelocidade = float.NaN;
+    private float _ultimaCadencia = float.NaN;
+
+    // Idioma trocado no meio da partida: força refazer os textos
+    private void EsquecerTextos()
+    {
+        _ultimoSegundo = int.MinValue;
+        _ultimoDano = _ultimaVelocidade = _ultimaCadencia = float.NaN;
+    }
 
     private void Start()
     {
@@ -105,6 +119,8 @@ public class HUDManager : MonoBehaviour
         {
             _economyManager.OnCoinsChanged += UpdateCoinUI;
         }
+
+        LocalizationManager.OnLanguageChanged += EsquecerTextos;
     }
 
     private void OnDisable()
@@ -121,6 +137,8 @@ public class HUDManager : MonoBehaviour
             _levelManager.OnTimerUpdated -= UpdateTimerUI;
             _levelManager.OnEnemiesRemainingChanged -= UpdateEnemiesRemainingUI;
         }
+
+        LocalizationManager.OnLanguageChanged -= EsquecerTextos;
 
         if (_economyManager != null)
         {
@@ -139,9 +157,23 @@ public class HUDManager : MonoBehaviour
         // Mathf.CeilToInt arredonda sempre para cima (29.1 vira 30) para o relógio ficar bonito
         int seconds = Mathf.CeilToInt(timeRemaining);
 
-        _enemyDamage.text = $"{LocalizationManager.Get("debug_enemy_damage")}{SaveManager.Instance.dados.EnemyDamage.ToString()}";
-        _enemySpeed.text = $"{LocalizationManager.Get("debug_enemy_speed")}{SaveManager.Instance.dados.EnemySpeed.ToString()}";
-        _enemyFireRate.text = $"{LocalizationManager.Get("debug_enemy_fire_rate")}{SaveManager.Instance.dados.EnemyFireRate.ToString()}";
+        // Textos de teste: só refaz quando o valor muda
+        DadosDoJogador dados = SaveManager.Instance.dados;
+        if (dados.EnemyDamage != _ultimoDano)
+        {
+            _ultimoDano = dados.EnemyDamage;
+            _enemyDamage.text = LocalizationManager.Get("debug_enemy_damage") + _ultimoDano.ToString();
+        }
+        if (dados.EnemySpeed != _ultimaVelocidade)
+        {
+            _ultimaVelocidade = dados.EnemySpeed;
+            _enemySpeed.text = LocalizationManager.Get("debug_enemy_speed") + _ultimaVelocidade.ToString();
+        }
+        if (dados.EnemyFireRate != _ultimaCadencia)
+        {
+            _ultimaCadencia = dados.EnemyFireRate;
+            _enemyFireRate.text = LocalizationManager.Get("debug_enemy_fire_rate") + _ultimaCadencia.ToString();
+        }
 
         if (_statusJogo == Enums.Statusjogo.JogoIniciado || _statusJogo == Enums.Statusjogo.OndaFinalizada)
         {
@@ -151,8 +183,12 @@ public class HUDManager : MonoBehaviour
             if (!_waveText2.enabled)
                 _waveText2.enabled = true;
 
-            if (_timerText2.enabled)
+            // Só refaz o texto quando o segundo mostrado muda
+            if (_timerText2.enabled && seconds != _ultimoSegundo)
+            {
+                _ultimoSegundo = seconds;
                 _timerText2.text = $"{LocalizationManager.Get("get_ready_wave")}{seconds.ToString().PadLeft(2, '0')}s";
+            }
         }
         else if (_statusJogo == Enums.Statusjogo.OndaIniciada)
         {

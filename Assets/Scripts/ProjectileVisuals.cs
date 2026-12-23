@@ -47,7 +47,12 @@ public class ProjectileVisuals : MonoBehaviour
     {
         if (_visualsRoot == null) return;
 
-        // Limpa animações antigas
+        // Limpa animações antigas. O giro tem repetição infinita: DOComplete não
+        // para esse tipo de animação, então ele precisa ser apagado à parte (antes,
+        // cada arremesso deixava um giro rodando para sempre, e o jogo ia ficando
+        // mais pesado ao longo da partida).
+        _spinTween?.Kill();
+        _spinTween = null;
         _visualsRoot.DOComplete();
 
         // Reseta usando os SEUS valores do Inspector
@@ -105,6 +110,7 @@ public class ProjectileVisuals : MonoBehaviour
     {
         // Mata a animação atual para não rodar em background enquanto o objeto dorme no pool
         _spinTween?.Kill();
-        _visualsRoot.DOComplete();
+        _spinTween = null;
+        if (_visualsRoot != null) _visualsRoot.DOComplete();
     }
 }

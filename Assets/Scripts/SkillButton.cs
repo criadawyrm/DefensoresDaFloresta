@@ -53,6 +53,15 @@ public class SkillButton : MonoBehaviour
         _levelManager = FindFirstObjectByType<LevelManager>();
         _escalaBase = transform.localScale;
 
+        // A barra de recarga e o pulso mudam a cada quadro. Com um Canvas só
+        // para o botão, o celular redesenha só ele, e não a interface inteira
+        // da batalha a cada quadro. O GraphicRaycaster mantém o toque funcionando.
+        if (GetComponent<Canvas>() == null)
+        {
+            gameObject.AddComponent<Canvas>();
+            gameObject.AddComponent<GraphicRaycaster>();
+        }
+
         Sprite icone = IconeDe(_tipo);
         if (_icone != null && icone != null) _icone.sprite = icone;
 
@@ -71,8 +80,12 @@ public class SkillButton : MonoBehaviour
         }
         else // Recarga
         {
-            _cooldownOverlay.fillAmount = Mathf.Clamp01(_tempo / _tempoTotal);
-            if (_tempo <= 0f) FicarPronto();
+            if (_tempo <= 0f) { FicarPronto(); return; }
+
+            // Só mexe na imagem quando a mudança aparece na tela (1/200 do círculo)
+            float fill = Mathf.Clamp01(_tempo / _tempoTotal);
+            if (Mathf.Abs(_cooldownOverlay.fillAmount - fill) >= 0.005f)
+                _cooldownOverlay.fillAmount = fill;
         }
     }
 

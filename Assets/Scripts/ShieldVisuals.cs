@@ -16,10 +16,9 @@ public class ShieldVisuals : MonoBehaviour
 
     private float _currentTiltAngle;
 
-    private void Awake()
-    {
-        DOTween.Init(recycleAllByDefault: true, useSafeMode: true);
-    }
+    // (Removido o DOTween.Init daqui: ele ligava a "reciclagem" de animações só
+    // quando a batalha era aberta direto no editor. O jogo usa as configurações
+    // do DOTween Utility Panel, iguais no editor e no celular.)
 
     public void UpdateMovementTilt(float velocityX)
     {

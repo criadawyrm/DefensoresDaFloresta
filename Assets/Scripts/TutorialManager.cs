@@ -47,8 +47,6 @@ public class TutorialManager : MonoBehaviour
 
     public void StartTutorialSequence()
     {
-        Debug.Log("aqui1");
-
         // Garante a trava assim que a tela abre
         if (ShieldController.Instance != null)
         {

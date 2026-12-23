@@ -430,6 +430,7 @@ GameObject:
   - component: {fileID: 5168100324944585539}
   - component: {fileID: 503483947078751654}
   - component: {fileID: 7946397388869229765}
+  - component: {fileID: 986202236568283935}
   m_Layer: 10
   m_Name: Enemy_Lenhador
   m_TagString: Enemy
@@ -588,3 +589,30 @@ MonoBehaviour:
   _corMotosserra: {r: 1, g: 0.65, b: 0.5, a: 1}
   _corEscudo: {r: 0.65, g: 0.75, b: 0.95, a: 1}
   _corChefe: {r: 0.85, g: 0.55, b: 0.55, a: 1}
+--- !u!50 &986202236568283935
+Rigidbody2D:
+  serializedVersion: 4
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8668098072739052418}
+  m_BodyType: 1
+  m_Simulated: 1
+  m_UseFullKinematicContacts: 0
+  m_UseAutoMass: 0
+  m_Mass: 1
+  m_LinearDrag: 0
+  m_AngularDrag: 0.05
+  m_GravityScale: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_Interpolate: 0
+  m_SleepingMode: 1
+  m_CollisionDetection: 0
+  m_Constraints: 0

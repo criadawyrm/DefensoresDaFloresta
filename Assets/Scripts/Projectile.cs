@@ -14,6 +14,7 @@ public class Projectile : MonoBehaviour
     private bool _isReflected;
 
     private int _originalLayer;
+    private static int _layerAliado = -1; // procurado uma vez só (antes era a cada reflexo)
 
     // NOVA VARIÁVEL: Guarda o dano que veio do Shooter
     private int _damage;
@@ -144,11 +145,14 @@ public class Projectile : MonoBehaviour
         _direction = Vector2.up;
         _hasHit = false;
 
-        gameObject.layer = LayerMask.NameToLayer("Ally");
+        if (_layerAliado < 0) _layerAliado = LayerMask.NameToLayer("Ally");
+        gameObject.layer = _layerAliado;
     }
 
     private void ReturnToPool()
     {
+        // Para as animações (ex.: giro do machado) enquanto o projétil espera na reserva
+        if (_visuals != null) _visuals.OnDespawn();
         _pool.Release(this);
     }
 }

@@ -7,15 +7,36 @@ public class BottomAnchor : MonoBehaviour
     [Tooltip("Ajuste fino para cima ou para baixo. 0 fica colado no limite da câmera.")]
     [SerializeField] private float _offsetY = 1.5f;
 
-    // Trocamos o Awake pelo Update para ele ler a sua mudança na mesma hora
+    // No jogo: posiciona uma vez só. A câmera não muda de tamanho durante a
+    // partida, e mover a árvore todo quadro custava caro no celular: ela tem um
+    // colisor (a física refazia o colisor a cada quadro) e o Canvas da batalha
+    // é filho dela (a interface era recalculada a cada quadro).
+    private void Start()
+    {
+        if (!Application.isPlaying) return;
+        Posicionar();
+        enabled = false;
+    }
+
+    // No editor (fora do Play): acompanha na hora as mudanças de offset e câmera
     private void Update()
     {
-        if (Camera.main == null) return;
+        if (Application.isPlaying) return;
+        Posicionar();
+    }
+
+    private void Posicionar()
+    {
+        Camera cam = Camera.main;
+        if (cam == null) return;
 
         // 1. Descobre a posição Y exata do rodapé da tela do celular
-        float bottomEdge = Camera.main.transform.position.y - Camera.main.orthographicSize;
+        float bottomEdge = cam.transform.position.y - cam.orthographicSize;
 
-        // 2. Move a Árvore para esse rodapé + o offset
-        transform.position = new Vector3(transform.position.x, bottomEdge + _offsetY, transform.position.z);
+        // 2. Move a Árvore para esse rodapé + o offset (só se mudou)
+        Vector3 pos = transform.position;
+        float y = bottomEdge + _offsetY;
+        if (!Mathf.Approximately(pos.y, y))
+            transform.position = new Vector3(pos.x, y, pos.z);
     }
 }

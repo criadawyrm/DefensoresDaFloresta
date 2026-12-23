@@ -15,6 +15,7 @@ public static class Vibracao
 
 #if UNITY_ANDROID && !UNITY_EDITOR
     private static AndroidJavaObject _vibrator;
+    private static AndroidJavaClass _classeEfeito; // procurada uma vez só (antes a cada vibração)
     private static int _sdk = -1;
     private static bool _falhou;
 #endif
@@ -43,8 +44,8 @@ public static class Vibracao
 
             if (_sdk >= 26)
             {
-                using (var effectClass = new AndroidJavaClass("android.os.VibrationEffect"))
-                using (var effect = effectClass.CallStatic<AndroidJavaObject>("createOneShot", ms, -1))
+                if (_classeEfeito == null) _classeEfeito = new AndroidJavaClass("android.os.VibrationEffect");
+                using (var effect = _classeEfeito.CallStatic<AndroidJavaObject>("createOneShot", ms, -1))
                     _vibrator.Call("vibrate", effect);
             }
             else
