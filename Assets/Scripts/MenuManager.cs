@@ -112,7 +112,11 @@ public class MenuManager : MonoBehaviour
             GameObject reset = GameObject.Find("Btn_Reset");
             if (reset != null) _resetButton = reset.GetComponent<Button>();
         }
-        if (_resetButton == null) return;
+        if (_resetButton == null)
+        {
+            Debug.LogWarning("[Modo Teste] Btn_Reset não encontrado: botão de modo teste não foi criado.");
+            return;
+        }
 
         GameObject go = Instantiate(_resetButton.gameObject, _resetButton.transform);
         go.name = "Btn_ModoTeste";
@@ -120,11 +124,17 @@ public class MenuManager : MonoBehaviour
 
         RectTransform rt = go.GetComponent<RectTransform>();
         RectTransform pai = _resetButton.GetComponent<RectTransform>();
-        rt.anchorMin = rt.anchorMax = new Vector2(1f, 1f);
+        // Logo abaixo do RESET (filho dele: some junto quando a loja abre)
+        rt.anchorMin = rt.anchorMax = new Vector2(0f, 0f);
         rt.pivot = new Vector2(0f, 1f);
-        rt.anchoredPosition = new Vector2(10f, 0f);
+        rt.anchoredPosition = new Vector2(0f, -10f);
         rt.sizeDelta = pai.sizeDelta;
         rt.localScale = Vector3.one;
+        go.SetActive(true);
+
+        // Azul, para não parecer um segundo RESET
+        Image img = go.GetComponent<Image>();
+        if (img != null) img.color = new Color(0.1f, 0.3f, 0.7f, 1f);
 
         Button btn = go.GetComponent<Button>();
         btn.onClick = new Button.ButtonClickedEvent(); // tira o RESET copiado
@@ -132,6 +142,7 @@ public class MenuManager : MonoBehaviour
 
         _modoTesteTexto = go.GetComponentInChildren<TMP_Text>(true);
         AtualizarBotaoModoTeste();
+        Debug.Log("[Modo Teste] Botão criado abaixo do RESET. Modo teste: " + (SaveManager.Instance.dados.modoTeste ? "LIGADO" : "DESLIGADO"));
     }
 
     private void AlternarModoTeste()
