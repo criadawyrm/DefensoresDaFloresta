@@ -141,6 +141,16 @@ public class MenuManager : MonoBehaviour
         btn.onClick.AddListener(AlternarModoTeste);
 
         _modoTesteTexto = go.GetComponentInChildren<TMP_Text>(true);
+        if (_modoTesteTexto != null)
+        {
+            // "MODO TESTE: LIGADO" é maior que "RESET": diminui para caber no botão
+            RectTransform trt = _modoTesteTexto.rectTransform;
+            trt.anchorMin = Vector2.zero; trt.anchorMax = Vector2.one;
+            trt.offsetMin = new Vector2(20f, 12f); trt.offsetMax = new Vector2(-20f, -12f);
+            _modoTesteTexto.enableAutoSizing = true;
+            _modoTesteTexto.fontSizeMin = 12f;
+            _modoTesteTexto.fontSizeMax = Mathf.Max(_modoTesteTexto.fontSize, 30f);
+        }
         AtualizarBotaoModoTeste();
 #if UNITY_EDITOR
         Debug.Log("[Modo Teste] Botão criado abaixo do RESET. Modo teste: " + (SaveManager.Instance.dados.modoTeste ? "LIGADO" : "DESLIGADO"));

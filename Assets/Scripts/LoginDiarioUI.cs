@@ -72,7 +72,7 @@ public class LoginDiarioUI : MonoBehaviour
         _botao = rtBotao.gameObject.AddComponent<Button>();
         _botao.targetGraphic = rtBotao.GetComponent<Image>();
         _botao.onClick.AddListener(AoTocarBotao);
-        _textoBotao = NovoTexto("Texto", rtBotao, LocalizationManager.Get("daily_claim"), 48f, Color.white, new Vector2(380f, 110f), Vector2.zero);
+        _textoBotao = NovoTexto("Texto", rtBotao, LocalizationManager.Get("daily_claim"), 48f, Color.white, Interior(rtBotao.sizeDelta), Vector2.zero);
         rtBotao.DOScale(1.06f, 0.6f).SetLoops(-1, LoopType.Yoyo).SetEase(Ease.InOutSine);
 
         // Entrada
@@ -91,18 +91,18 @@ public class LoginDiarioUI : MonoBehaviour
         bool ehHoje = dia == diaHoje && !jaColetado;
 
         string nome = string.Format(LocalizationManager.Get("daily_day"), dia);
-        NovoTexto("Nome", q, nome, 34f, ehHoje ? CorHoje : Color.white, new Vector2(tam.x - 50f, 46f), new Vector2(0f, tam.y / 2f - 58f));
+        NovoTexto("Nome", q, nome, 34f, ehHoje ? CorHoje : Color.white, new Vector2(Interior(tam).x, 46f), new Vector2(0f, tam.y / 2f - 58f));
 
         Sprite icone = largo && _premioDia7 != null ? _premioDia7 : _diamante;
         float lado = largo ? 110f : 70f;
         NovaImagem("Icone", q, icone, new Vector2(lado, lado * 1.3f), new Vector2(largo ? -90f : 0f, largo ? -10f : 0f));
         NovoTexto("Valor", q, LoginDiario.PremioDoDia(dia).ToString(), largo ? 54f : 38f, Color.white,
-                  new Vector2(largo ? 220f : tam.x - 50f, 56f), largo ? new Vector2(90f, -10f) : new Vector2(0f, -tam.y / 2f + 58f));
+                  new Vector2(largo ? 220f : Interior(tam).x, 56f), largo ? new Vector2(90f, -10f) : new Vector2(0f, -tam.y / 2f + 58f));
 
         if (jaColetado)
         {
             foreach (Graphic g in q.GetComponentsInChildren<Graphic>()) g.color *= CorColetado;
-            TMP_Text pego = NovoTexto("Pego", q, LocalizationManager.Get("daily_claimed"), 34f, CorVerde, new Vector2(tam.x, 60f), Vector2.zero);
+            TMP_Text pego = NovoTexto("Pego", q, LocalizationManager.Get("daily_claimed"), 34f, CorVerde, new Vector2(Interior(tam).x, 60f), Vector2.zero);
             pego.transform.localRotation = Quaternion.Euler(0f, 0f, 15f);
         }
         if (ehHoje)
@@ -131,7 +131,7 @@ public class LoginDiarioUI : MonoBehaviour
             _quadroHoje.localScale = Vector3.one;
             _quadroHoje.DOPunchScale(Vector3.one * 0.25f, 0.4f, 8, 1f);
             foreach (Graphic g in _quadroHoje.GetComponentsInChildren<Graphic>()) g.color *= CorColetado;
-            TMP_Text pego = NovoTexto("Pego", _quadroHoje, LocalizationManager.Get("daily_claimed"), 34f, CorVerde, new Vector2(_quadroHoje.sizeDelta.x, 60f), Vector2.zero);
+            TMP_Text pego = NovoTexto("Pego", _quadroHoje, LocalizationManager.Get("daily_claimed"), 34f, CorVerde, new Vector2(Interior(_quadroHoje.sizeDelta).x, 60f), Vector2.zero);
             pego.transform.localRotation = Quaternion.Euler(0f, 0f, 15f);
         }
 
@@ -179,6 +179,14 @@ public class LoginDiarioUI : MonoBehaviour
         return rt;
     }
 
+    // Área de dentro da moldura de madeira (sem a borda): a borda ocupa ~15% de
+    // cada lado na largura e ~17% em cima e embaixo. Os textos ficam só aqui
+    // dentro e diminuem sozinhos (auto-size) quando a frase é maior, como em inglês.
+    private static Vector2 Interior(Vector2 moldura)
+    {
+        return new Vector2(moldura.x * 0.70f, moldura.y * 0.66f);
+    }
+
     private TMP_Text NovoTexto(string nome, Transform pai, string texto, float tamanho, Color cor, Vector2 caixa, Vector2 pos)
     {
         GameObject go = NovoObjeto(nome, pai);
@@ -195,6 +203,7 @@ public class LoginDiarioUI : MonoBehaviour
         t.fontSizeMax = tamanho;
         t.color = cor;
         t.alignment = TextAlignmentOptions.Center;
+        t.overflowMode = TextOverflowModes.Truncate; // nunca passa da caixa
         t.raycastTarget = false;
         RectTransform rt = go.GetComponent<RectTransform>();
         rt.sizeDelta = caixa;

@@ -185,13 +185,17 @@ public class SettingsUI : MonoBehaviour
             trt.anchorMin = Vector2.zero;
             trt.anchorMax = Vector2.one;
             trt.pivot = new Vector2(0.5f, 0.5f);
-            trt.offsetMin = new Vector2(10f, 5f);
-            trt.offsetMax = new Vector2(-10f, -5f);
+            // Fica dentro da moldura (sem encostar na borda), como o texto do idioma
+            trt.offsetMin = new Vector2(45f, 12f);
+            trt.offsetMax = new Vector2(-45f, -12f);
 
             _vibrationButton = go.GetComponent<Button>();
             _vibrationButton.targetGraphic = fundo;
             _vibrationText = textoGo.GetComponent<TMP_Text>();
             _vibrationText.alignment = TextAlignmentOptions.Center;
+            _vibrationText.enableAutoSizing = true; // frase maior (inglês) diminui em vez de vazar
+            _vibrationText.fontSizeMin = 14f;
+            _vibrationText.overflowMode = TextOverflowModes.Truncate;
             _vibrationText.raycastTarget = false;
         }
 
