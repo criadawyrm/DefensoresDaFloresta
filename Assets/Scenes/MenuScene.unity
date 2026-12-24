@@ -1906,7 +1906,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_margin: {x: 280, y: 0, z: 280, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -8679,11 +8679,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7373998125023375081, guid: e36b1be7a1fa4fc4f8610acb2a9f3b3b, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 150
+      value: 96
       objectReference: {fileID: 0}
     - target: {fileID: 7373998125023375081, guid: e36b1be7a1fa4fc4f8610acb2a9f3b3b, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 134
+      value: 86
       objectReference: {fileID: 0}
     - target: {fileID: 7373998125023375081, guid: e36b1be7a1fa4fc4f8610acb2a9f3b3b, type: 3}
       propertyPath: m_LocalScale.x
@@ -8727,11 +8727,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7373998125023375081, guid: e36b1be7a1fa4fc4f8610acb2a9f3b3b, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -45
+      value: -210
       objectReference: {fileID: 0}
     - target: {fileID: 7373998125023375081, guid: e36b1be7a1fa4fc4f8610acb2a9f3b3b, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -45
+      value: -170
       objectReference: {fileID: 0}
     - target: {fileID: 7373998125023375081, guid: e36b1be7a1fa4fc4f8610acb2a9f3b3b, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
