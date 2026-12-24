@@ -2629,6 +2629,23 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &838111770
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 838111760}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a41c7e9d28b54f63b0e2d19c7f6a8e35, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _modeloFlechas: {fileID: 269820908}
+  _tamanhoBotao: 150
+  _corBloqueada: {r: 0.45, g: 0.45, b: 0.45, a: 1}
+  _corEmBreve: {r: 0.25, g: 0.25, b: 0.25, a: 1}
+  _escalaSelecionada: 1.12
 --- !u!1 &838111760
 GameObject:
   m_ObjectHideFlags: 0
@@ -2642,6 +2659,7 @@ GameObject:
   - component: {fileID: 838111764}
   - component: {fileID: 838111763}
   - component: {fileID: 838111762}
+  - component: {fileID: 838111770}
   m_Layer: 5
   m_Name: Painel_Heroes
   m_TagString: Untagged

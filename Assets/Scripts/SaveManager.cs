@@ -50,6 +50,7 @@ public class SaveManager : MonoBehaviour
         {
             dados = JsonUtility.FromJson<DadosDoJogador>(jsonSalvo);
             FlechasDePoder.GarantirDados(dados); // saves antigos não tinham o Gelo nem os níveis
+            Herois.GarantirDados(dados);          // saves antigos não tinham os heróis
         }
         else
         {

@@ -37,6 +37,18 @@ public class ArrowPower : MonoBehaviour
 
     private static readonly TipoFlecha[] OrdemBotoes = { TipoFlecha.Fogo, TipoFlecha.Raio, TipoFlecha.Veneno, TipoFlecha.Gelo };
 
+    // A aba Heróis copia o visual desta aba (caixa de informação, botões de comprar e
+    // equipar, linhas de upgrade) para as duas ficarem iguais. Ver HeroPower.cs.
+    public Transform ModeloInfo => _storeButton != null ? _storeButton.transform.parent : null;
+    public GameObject ModeloUpgrades => _upgrades;
+    public GameObject ModeloComprar => _storeButton;
+    public GameObject ModeloEquipar => _selectButton;
+    public TextMeshProUGUI ModeloTextoEquipar => _textSelect;
+    public Image ModeloImagemInfo => _imagemInfo;
+    public TextMeshProUGUI ModeloTextoInfo => _textInfo;
+    public Image ModeloImagemUpgrade => _imagemUpgrade;
+    public RectTransform[] ModeloLinhas => _linhasUpgrade;
+
     private TipoFlecha _selecionada = TipoFlecha.Fogo;
     private bool _ligado;
 

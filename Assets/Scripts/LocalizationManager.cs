@@ -137,6 +137,15 @@ public static class LocalizationManager
         { "arrow_up_damage",    new string[] { "Poder", "Power" } },
         { "arrow_up_duration",  new string[] { "Duração", "Duration" } },
         { "arrow_up_cooldown",  new string[] { "Recarga", "Cooldown" } },
+        { "txt_equipado",       new string[] { "EQUIPADO", "EQUIPPED" } },
+        { "hero_up_heal",       new string[] { "Cura", "Healing" } },
+        { "hero_coming_soon",   new string[] { "EM BREVE", "COMING SOON" } },
+        { "info_heroi_boitata",  new string[] { "Boitatá: a serpente de fogo cruza a tela e queima todos os lenhadores e machados.", "Boitatá: the fire serpent sweeps across the screen, burning every lumberjack and axe." } },
+        { "info_heroi_iara",     new string[] { "Iara: o canto das águas cura a árvore e os arqueiros. No nível máximo, revive um arqueiro.", "Iara: her water song heals the tree and the archers. At max level, she revives a fallen archer." } },
+        { "info_heroi_curupira", new string[] { "Curupira: o guardião aparece na trilha do Pajé e atira lanças de fogo.", "Curupira: the guardian appears in the Pajé's lane and throws fire spears." } },
+        { "info_heroi_saci",     new string[] { "Saci: em breve!", "Saci: coming soon!" } },
+        { "info_heroi_caipora",  new string[] { "Caipora: em breve!", "Caipora: coming soon!" } },
+        { "info_heroi_anhanga",  new string[] { "Anhangá: em breve!", "Anhangá: coming soon!" } },
         { "txt_ativado",   new string[] { "ATIVADO", "ACTIVE" } },
         { "txt_ativar",   new string[] { "ATIVAR", "ACTIVATE" } }
 

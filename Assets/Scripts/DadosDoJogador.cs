@@ -23,6 +23,13 @@ public class DadosDoJogador
     public int[] flechaNivelDuracao = { 1, 1, 1, 1, 1 };
     public int[] flechaNivelRecarga = { 1, 1, 1, 1, 1 };
 
+    // Heróis: arrays indexados pelo TipoHeroi (0 = Nenhum, sem uso)
+    public bool[] heroisComprados = new bool[7];
+    public TipoHeroi heroiEquipado = TipoHeroi.Nenhum;
+    public int[] heroiNivelPoder = { 1, 1, 1, 1, 1, 1, 1 };
+    public int[] heroiNivelDuracao = { 1, 1, 1, 1, 1, 1, 1 };
+    public int[] heroiNivelRecarga = { 1, 1, 1, 1, 1, 1, 1 };
+
     // NOVO: Adicionamos os volumes aqui! 
     // Começando com 1f (100%) para ser o padrão da primeira vez que jogar.
     public float volumeMusic = 1f;
