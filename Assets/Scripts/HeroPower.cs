@@ -381,7 +381,7 @@ public class HeroPower : MonoBehaviour
     // ---------- Cópia do visual da aba de flechas ----------
 
     // Acha na cópia o mesmo objeto que "alvo" é no modelo (pelo caminho de posições)
-    private static Transform Correspondente(Transform raizModelo, Transform raizCopia, Transform alvo)
+    public static Transform Correspondente(Transform raizModelo, Transform raizCopia, Transform alvo)
     {
         if (alvo == null) return null;
         List<int> caminho = new List<int>();

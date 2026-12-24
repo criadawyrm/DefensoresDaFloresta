@@ -43,6 +43,18 @@ public class Tree : MonoBehaviour
         OnHealthChanged?.Invoke(_currentHp, _maxHp);
     }
 
+    // Iara: cura uma fração da vida máxima
+    public void Curar(float fracao)
+    {
+        if (_currentHp <= 0 || _currentHp >= _maxHp) return;
+        int antes = _currentHp;
+        _currentHp = Mathf.Min(_maxHp, _currentHp + Mathf.Max(1, Mathf.RoundToInt(_maxHp * fracao)));
+        UpdateVisualState();
+        OnHealthChanged?.Invoke(_currentHp, _maxHp);
+        if (DamagePopupManager.Instance != null)
+            DamagePopupManager.Instance.ShowText("+" + (_currentHp - antes), transform.position + Vector3.up * 0.8f);
+    }
+
     public void TakeDamage(int damage)
     {
         if (_currentHp <= 0) return;

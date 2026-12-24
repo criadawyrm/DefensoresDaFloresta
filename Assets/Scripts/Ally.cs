@@ -86,7 +86,48 @@ public class Ally : MonoBehaviour
             AudioManager.Instance.PlaySFX(AudioManager.Instance.allyDeathClip);
         }
 
-        // Destrói o arqueiro (já que são 3 fixos na cena)
-        Destroy(gameObject);
+        // Sai da partida. Só desliga (não destrói) para a Iara poder reviver.
+        gameObject.SetActive(false);
+    }
+
+    public bool Vivo => _currentHp > 0;
+
+    // Iara: cura uma fração da vida máxima (só quem está vivo)
+    public void Curar(float fracao)
+    {
+        if (_currentHp <= 0) return;
+        int antes = _currentHp;
+        _currentHp = Mathf.Min(_maxHp, _currentHp + Mathf.Max(1, Mathf.RoundToInt(_maxHp * fracao)));
+        if (_healthDisplay != null) _healthDisplay.UpdateHealth(_currentHp);
+        BrilhoDeCura();
+        MostrarCura(_currentHp - antes);
+    }
+
+    // Iara no nível máximo: volta para a partida com uma fração da vida
+    public void Reviver(float fracao)
+    {
+        if (_currentHp > 0) return;
+        _currentHp = Mathf.Max(1, Mathf.RoundToInt(_maxHp * fracao));
+        gameObject.SetActive(true);
+        if (_healthDisplay != null) _healthDisplay.UpdateHealth(_currentHp);
+        transform.DOComplete();
+        transform.DOPunchScale(Vector3.one * 0.25f, 0.4f, 6, 0.6f);
+        BrilhoDeCura();
+        MostrarCura(_currentHp);
+    }
+
+    private void BrilhoDeCura()
+    {
+        if (_spriteRenderer == null) return;
+        _spriteRenderer.DOComplete();
+        _spriteRenderer.DOColor(new Color(0.55f, 0.9f, 1f, 1f), 0.25f)
+                       .SetLoops(2, LoopType.Yoyo)
+                       .ChangeStartValue(Color.white);
+    }
+
+    private void MostrarCura(int quanto)
+    {
+        if (quanto > 0 && DamagePopupManager.Instance != null)
+            DamagePopupManager.Instance.ShowText("+" + quanto, transform.position + Vector3.up * 0.6f);
     }
 }

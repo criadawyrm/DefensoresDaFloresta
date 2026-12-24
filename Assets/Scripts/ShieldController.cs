@@ -24,6 +24,9 @@ public class ShieldController : MonoBehaviour
 
     public static event Action<int> OnShieldMovedToLane;
 
+    // Trilha onde o Pajé está (para onde ele está indo, se estiver deslizando)
+    public float CurrentLaneX => _lanePositionsX[_currentLaneIndex];
+
     private void Awake()
     {
         Instance = this; // O escudo se anuncia para o jogo

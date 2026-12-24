@@ -544,7 +544,7 @@ public class LevelManager : MonoBehaviour
             bool anyFired = false;
             foreach (var archer in _allyArchers)
             {
-                if (archer == null) continue;
+                if (archer == null || !archer.gameObject.activeInHierarchy) continue; // caído (a Iara pode reviver)
                 if (!HasVisibleEnemyInLane(archer.transform.position.x)) continue;
 
                 archer.Fire();
@@ -636,6 +636,23 @@ public class LevelManager : MonoBehaviour
         }
         return false;
     }
+
+    // Heróis: todos os lenhadores que já estão na tela
+    public void GetVisibleEnemies(List<Enemy> result)
+    {
+        result.Clear();
+        float topLimit = _screenTopY - 0.2f;
+        foreach (Enemy e in _activeEnemies)
+        {
+            if (e == null || !e.gameObject.activeInHierarchy) continue;
+            if (e.transform.position.y < topLimit) result.Add(e);
+        }
+    }
+
+    public Shooter[] Arqueiros => _allyArchers;
+    public Tree Arvore => _tree;
+    public float ScreenTopY => _screenTopY;
+    public float LinhaDeDefesaY => _criticalYThreshold;
 
     // Liga (ou desliga, com Normal) a Flecha de Poder nos 3 arqueiros
     public void SetArcherPower(TipoFlecha poder)

@@ -139,6 +139,7 @@ public static class LocalizationManager
         { "arrow_up_cooldown",  new string[] { "Recarga", "Cooldown" } },
         { "txt_equipado",       new string[] { "EQUIPADO", "EQUIPPED" } },
         { "hero_up_heal",       new string[] { "Cura", "Healing" } },
+        { "hero_curupira_call", new string[] { "Curupira!", "Curupira!" } },
         { "hero_coming_soon",   new string[] { "EM BREVE", "COMING SOON" } },
         { "info_heroi_boitata",  new string[] { "Boitatá: a serpente de fogo cruza a tela e queima todos os lenhadores e machados.", "Boitatá: the fire serpent sweeps across the screen, burning every lumberjack and axe." } },
         { "info_heroi_iara",     new string[] { "Iara: o canto das águas cura a árvore e os arqueiros. No nível máximo, revive um arqueiro.", "Iara: her water song heals the tree and the archers. At max level, she revives a fallen archer." } },

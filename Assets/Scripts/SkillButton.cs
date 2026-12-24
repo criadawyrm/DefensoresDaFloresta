@@ -21,6 +21,26 @@ public class SkillButton : MonoBehaviour
     [SerializeField] private Sprite _iconeRaio;
     [SerializeField] private Sprite _iconeGelo;
 
+    [Header("Ícones dos heróis (o botão do herói copia este botão)")]
+    [SerializeField] private Sprite _iconeBoitata;
+    [SerializeField] private Sprite _iconeIara;
+    [SerializeField] private Sprite _iconeCurupira;
+
+    // Usados pelo HeroiBatalha para montar o botão do herói igual a este
+    public Button Botao => _button;
+    public Image Icone => _icone;
+    public Image Overlay => _cooldownOverlay;
+    public Sprite IconeHeroi(TipoHeroi h)
+    {
+        switch (h)
+        {
+            case TipoHeroi.Boitata: return _iconeBoitata;
+            case TipoHeroi.Iara: return _iconeIara;
+            case TipoHeroi.Curupira: return _iconeCurupira;
+            default: return null;
+        }
+    }
+
     [Header("Teste")]
     [Tooltip("Enquanto a loja das flechas não está pronta: escolha aqui a flecha para testar. Normal = usa a flecha equipada no save (sem flecha, o botão some).")]
     [SerializeField] private TipoFlecha _flechaDeTeste = TipoFlecha.Normal;

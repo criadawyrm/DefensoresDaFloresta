@@ -28,6 +28,17 @@ public class Projectile : MonoBehaviour
     private TipoFlecha _poder;
     public TipoFlecha Poder => _poder;
 
+    // Machado inimigo ainda caindo (não refletido pelo Pajé)
+    public bool EhMachadoCaindo => gameObject.activeInHierarchy && !_hasHit && !_isReflected && _direction.y < 0f;
+
+    // Boitatá: o machado queima no ar e volta para o estoque
+    public void Queimar()
+    {
+        if (_hasHit) return;
+        _hasHit = true;
+        ReturnToPool();
+    }
+
     public void Init(Vector2 position, Vector2 direction, float speed, IObjectPool<Projectile> pool, int damage, TipoFlecha poder = TipoFlecha.Normal)
     {
         transform.position = position;
