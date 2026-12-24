@@ -16,7 +16,12 @@ public class HeroPower : MonoBehaviour
     [SerializeField] private ArrowPower _modeloFlechas;
 
     [Header("Botões dos heróis")]
-    [SerializeField] private float _tamanhoBotao = 150f;
+    [SerializeField] private float _tamanhoBotao = 120f;
+    [SerializeField] private Vector2 _espacoGrade = new Vector2(22f, 16f);
+    [Tooltip("Espaço entre a grade, a caixa de informação e os upgrades")]
+    [SerializeField] private float _espacoSecoes = 14f;
+    [SerializeField] private float _tamanhoIconeUpgrade = 120f;
+    [SerializeField] private Color _corEquipado = new Color(0.45f, 1f, 0.35f, 1f);
     [SerializeField] private Color _corBloqueada = new Color(0.45f, 0.45f, 0.45f, 1f);
     [SerializeField] private Color _corEmBreve = new Color(0.25f, 0.25f, 0.25f, 1f);
     [SerializeField] private float _escalaSelecionada = 1.12f;
@@ -85,13 +90,15 @@ public class HeroPower : MonoBehaviour
             return;
         }
 
-        // Mesmo espaçamento da aba de flechas
+        // Espaçamento próprio: a aba de flechas usa espaço negativo (os botões
+        // dela não ocupam a faixa toda), que aqui jogava a caixa em cima dos heróis
         VerticalLayoutGroup meu = GetComponent<VerticalLayoutGroup>();
         VerticalLayoutGroup modelo = _modeloFlechas.GetComponent<VerticalLayoutGroup>();
-        if (meu != null && modelo != null)
+        if (meu != null)
         {
-            meu.spacing = modelo.spacing;
-            meu.padding = modelo.padding;
+            meu.spacing = _espacoSecoes;
+            if (modelo != null) meu.padding = new RectOffset(modelo.padding.left, modelo.padding.right, modelo.padding.top, modelo.padding.bottom);
+            meu.childAlignment = TextAnchor.UpperCenter;
         }
 
         // Caixa de informação + comprar/equipar
@@ -128,6 +135,7 @@ public class HeroPower : MonoBehaviour
             _upgrades.transform.SetSiblingIndex(2);
             Transform ru = _upgrades.transform;
             _imagemUpgrade = Copia<Image>(mUp.transform, ru, _modeloFlechas.ModeloImagemUpgrade);
+            AjustarIconeUpgrade();
 
             RectTransform[] mLinhas = _modeloFlechas.ModeloLinhas;
             for (int i = 0; i < 3 && mLinhas != null && i < mLinhas.Length; i++)
@@ -142,22 +150,43 @@ public class HeroPower : MonoBehaviour
         }
     }
 
+    // Na aba de flechas essa imagem é um enfeite esticado e inclinado (a flecha
+    // "espetada" na linha). Para o herói: quadrada, reta e do tamanho do ícone.
+    private void AjustarIconeUpgrade()
+    {
+        if (_imagemUpgrade == null) return;
+        RectTransform r = _imagemUpgrade.rectTransform;
+        r.localRotation = Quaternion.identity;
+        r.localScale = Vector3.one;
+        r.anchorMin = r.anchorMax = new Vector2(0f, 0.5f);
+        r.pivot = new Vector2(0.5f, 0.5f);
+        r.sizeDelta = Vector2.one * _tamanhoIconeUpgrade;
+        r.anchoredPosition = Vector2.zero; // centrado na borda esquerda da linha, como o enfeite da flecha
+        _imagemUpgrade.preserveAspect = true;
+    }
+
     private void MontarBotoes()
     {
         Transform grade = transform.Find("Heroes");
         if (grade == null) return;
 
-        // 3 colunas x 2 linhas, para sobrar espaço para os upgrades
+        // 3 colunas x 2 linhas (lançamento em cima, "em breve" embaixo)
         GridLayoutGroup g = grade.GetComponent<GridLayoutGroup>();
         if (g != null)
         {
             g.cellSize = new Vector2(_tamanhoBotao, _tamanhoBotao);
+            g.spacing = _espacoGrade;
+            g.padding = new RectOffset(0, 0, 0, 0);
             g.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             g.constraintCount = 3;
             g.childAlignment = TextAnchor.UpperCenter;
         }
         RectTransform rg = grade as RectTransform;
-        if (rg != null) rg.sizeDelta = new Vector2(_tamanhoBotao * 3f, _tamanhoBotao * 2f);
+        // Folga em volta para o botão selecionado (que cresce) não invadir a caixa de baixo
+        float folga = _tamanhoBotao * (_escalaSelecionada - 1f);
+        if (rg != null) rg.sizeDelta = new Vector2(_tamanhoBotao * 3f + _espacoGrade.x * 2f + folga * 2f,
+                                                   _tamanhoBotao * 2f + _espacoGrade.y + folga * 2f);
+        if (g != null) g.padding = new RectOffset(0, 0, Mathf.RoundToInt(folga), Mathf.RoundToInt(folga));
         grade.SetSiblingIndex(0);
 
         for (int i = 0; i < NomesBotoes.Length; i++)
@@ -175,6 +204,7 @@ public class HeroPower : MonoBehaviour
                 RectTransform ri = ic as RectTransform;
                 ri.anchoredPosition = Vector2.zero;
                 ri.sizeDelta = Vector2.one * (_tamanhoBotao * 0.7f);
+                _icones[i].preserveAspect = true;
             }
 
             int indice = i;
@@ -291,6 +321,7 @@ public class HeroPower : MonoBehaviour
             Color cor = !Herois.Disponivel(Ordem[i]) ? _corEmBreve : (Herois.Comprado(Ordem[i]) ? Color.white : _corBloqueada);
             if (_fundos[i] != null) _fundos[i].color = cor;
             if (_icones[i] != null) _icones[i].color = cor;
+            MarcarEquipado(i, Herois.Equipado() == Ordem[i]);
             Transform t = _botoes[i].transform;
             t.DOKill();
             t.localScale = _escalas[i] * (Ordem[i] == _selecionado ? _escalaSelecionada : 1f);
@@ -363,6 +394,22 @@ public class HeroPower : MonoBehaviour
         int custo = Herois.CustoUpgrade(_selecionado, atributo);
         if (_precoLinha[i] != null) _precoLinha[i].text = max ? LocalizationManager.Get("max_level") : custo.ToString();
         if (_btnLinha[i] != null) _btnLinha[i].interactable = !max && moedas >= custo;
+    }
+
+    // Contorno verde no herói que vai para a batalha
+    private void MarcarEquipado(int i, bool equipado)
+    {
+        if (_fundos[i] == null) return;
+        Outline o = _fundos[i].GetComponent<Outline>();
+        if (o == null)
+        {
+            if (!equipado) return;
+            o = _fundos[i].gameObject.AddComponent<Outline>();
+            o.effectDistance = new Vector2(5f, -5f);
+            o.useGraphicAlpha = true;
+        }
+        o.effectColor = _corEquipado;
+        o.enabled = equipado;
     }
 
     private static string ChaveInfo(TipoHeroi h)

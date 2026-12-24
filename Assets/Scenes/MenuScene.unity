@@ -1433,8 +1433,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _moldura: {fileID: 2113682878, guid: 959581bf4dc8d39468f809503cec029e, type: 3}
   _modeloTexto: {fileID: 559837860}
-  _tamanho: {x: 560, y: 200}
-  _posicao: {x: 0, y: 300}
+  _tamanho: {x: 600, y: 230}
+  _posicao: {x: 0, y: 310}
+  _finuraBorda: 1.6
 --- !u!1 &461961785
 GameObject:
   m_ObjectHideFlags: 0
@@ -2659,7 +2660,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _modeloFlechas: {fileID: 269820908}
-  _tamanhoBotao: 150
+  _tamanhoBotao: 120
   _corBloqueada: {r: 0.45, g: 0.45, b: 0.45, a: 1}
   _corEmBreve: {r: 0.25, g: 0.25, b: 0.25, a: 1}
   _escalaSelecionada: 1.12
