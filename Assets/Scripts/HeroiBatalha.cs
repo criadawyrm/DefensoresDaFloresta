@@ -9,8 +9,7 @@ using UnityEngine.UI;
 // Pronto → (toque) → poder → Recarga → Pronto
 //
 // Criado sozinho quando a batalha abre e há um herói equipado: não precisa
-// estar na cena. Os efeitos são provisórios (desenhados por código) até a arte
-// final chegar.
+// estar na cena. A arte dos heróis fica no SkillButton da cena da batalha.
 public class HeroiBatalha : MonoBehaviour
 {
     private enum Estado { Pronto, Ativo, Recarga }
@@ -60,12 +59,14 @@ public class HeroiBatalha : MonoBehaviour
     private readonly List<Enemy> _inimigos = new List<Enemy>();
     private readonly HashSet<Enemy> _atingidos = new HashSet<Enemy>();
     private Material _material;
+    private SkillButton _arte; // guarda os sprites dos heróis
     private int _camada;
     private int _ordem;
 
     private void Montar(SkillButton modelo, TipoHeroi heroi)
     {
         _heroi = heroi;
+        _arte = modelo;
         Transform raizModelo = modelo.transform;
 
         Transform t = HeroPower.Correspondente(raizModelo, transform, modelo.Botao != null ? modelo.Botao.transform : null);
@@ -154,7 +155,7 @@ public class HeroiBatalha : MonoBehaviour
         switch (_heroi)
         {
             case TipoHeroi.Boitata: StartCoroutine(Boitata()); break;
-            case TipoHeroi.Iara: Iara(); break;
+            case TipoHeroi.Iara: StartCoroutine(Iara()); break;
             case TipoHeroi.Curupira: StartCoroutine(Curupira()); break;
             default: ComecarRecarga(); break;
         }
@@ -187,106 +188,212 @@ public class HeroiBatalha : MonoBehaviour
 
     // ---------- Boitatá: serpente de fogo cruza a tela ----------
 
-    private const float BoitataTempo = 1.3f;
-    private const int BoitataPontosCauda = 14;
+    private const float BoitataTempo = 1.5f;        // tempo da cabeça do topo até a linha de defesa
+    private const float BoitataAlturaCabeca = 2.2f;
+    private const float BoitataAlturaCorpo = 2.0f;
+    private const float BoitataEspaco = 1.25f;      // distância entre os pedaços do corpo
+    private const int BoitataPedacos = 7;
+    private const float BoitataZigue = 2.5f;        // passa pelas 3 trilhas (x = -2,5 / 0 / 2,5)
 
     private IEnumerator Boitata()
     {
         if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX(AudioManager.Instance.lightningClip);
         if (CameraShakeManager.Instance != null) CameraShakeManager.Instance.Shake(BoitataTempo, 0.12f);
 
-        float topo = _levelManager != null ? _levelManager.ScreenTopY + 1f : 6f;
+        float topo = (_levelManager != null ? _levelManager.ScreenTopY : 8f) + BoitataAlturaCabeca;
         float fundo = _levelManager != null ? _levelManager.LinhaDeDefesaY - 0.5f : -3f;
         int dano = Herois.BoitataDano();
 
-        LineRenderer brilho = NovaLinha("Boitata_Brilho", 0);
-        LineRenderer corpo = NovaLinha("Boitata_Corpo", 1);
-        AnimationCurve largura = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(0.25f, 0.8f), new Keyframe(1f, 0.05f));
-        brilho.widthCurve = largura; brilho.widthMultiplier = 1.1f;
-        corpo.widthCurve = largura; corpo.widthMultiplier = 0.55f;
-        brilho.colorGradient = Degrade(new Color(1f, 0.45f, 0.05f, 0.55f), new Color(0.8f, 0.1f, 0f, 0f));
-        corpo.colorGradient = Degrade(new Color(1f, 0.95f, 0.5f, 1f), new Color(1f, 0.35f, 0f, 0.2f));
+        Sprite[] cabecas = _arte != null ? _arte.BoitataCabeca : null;
+        Sprite[] corpos = _arte != null ? _arte.BoitataCorpo : null;
+        SpriteRenderer cabeca = NovoSprite("Boitata_Cabeca", Quadro(cabecas, 0), BoitataAlturaCabeca, 20);
+        SpriteRenderer[] corpo = new SpriteRenderer[BoitataPedacos];
+        for (int i = 0; i < corpo.Length; i++)
+            corpo[i] = NovoSprite("Boitata_Corpo", Quadro(corpos, i), BoitataAlturaCorpo, 19 - i);
 
-        List<Vector3> cauda = new List<Vector3>();
+        // Caminho já percorrido pela cabeça (o corpo segue por ele).
+        // Começa com uma reta acima da tela, para o corpo já entrar inteiro.
+        List<Vector3> caminho = new List<Vector3>();
+        for (int i = BoitataPedacos + 2; i >= 1; i--) caminho.Add(new Vector3(0f, topo + i * BoitataEspaco, 0f));
+
         Projectile[] machados = FindObjectsByType<Projectile>(FindObjectsSortMode.None);
         _atingidos.Clear();
 
         float t = 0f;
-        while (t < BoitataTempo + 0.35f)
+        while (t < BoitataTempo)
         {
             t += Time.deltaTime;
             float k = Mathf.Clamp01(t / BoitataTempo);
             float y = Mathf.Lerp(topo, fundo, k);
-            float x = Mathf.Sin(k * Mathf.PI * 3f) * 2.6f; // ziguezague pelas 3 trilhas
-            Vector3 cabeca = new Vector3(x, y, 0f);
+            Vector3 posCabeca = new Vector3(Mathf.Sin(k * Mathf.PI * 3f) * BoitataZigue, y, 0f);
+            caminho.Add(posCabeca);
 
-            if (k < 1f) cauda.Insert(0, cabeca);
-            else if (cauda.Count > 0) cauda.RemoveAt(cauda.Count - 1); // a cauda some no fim
-            while (cauda.Count > BoitataPontosCauda) cauda.RemoveAt(cauda.Count - 1);
-            AplicarPontos(brilho, cauda);
-            AplicarPontos(corpo, cauda);
+            PosicionarSerpente(cabeca, corpo, caminho, cabecas, corpos, t);
 
             // Queima quem a cabeça já passou (lenhadores e machados no ar)
-            if (k < 1f)
+            if (_levelManager != null) _levelManager.GetVisibleEnemies(_inimigos);
+            foreach (Enemy e in _inimigos.ToArray())
             {
-                if (_levelManager != null) _levelManager.GetVisibleEnemies(_inimigos);
-                foreach (Enemy e in _inimigos.ToArray())
-                {
-                    if (e == null || _atingidos.Contains(e) || e.transform.position.y < y) continue;
-                    _atingidos.Add(e);
-                    int d = e.Tipo == TipoLenhador.Chefe ? Mathf.Max(1, dano / 2) : dano;
-                    e.TakeReflectedDamage(d); // fogo também quebra o escudo
-                }
-                foreach (Projectile p in machados)
-                    if (p != null && p.EhMachadoCaindo && p.transform.position.y >= y) p.Queimar();
+                if (e == null || _atingidos.Contains(e) || e.transform.position.y < y) continue;
+                _atingidos.Add(e);
+                int d = e.Tipo == TipoLenhador.Chefe ? Mathf.Max(1, dano / 2) : dano;
+                e.TakeReflectedDamage(d); // fogo também quebra o escudo
             }
+            foreach (Projectile p in machados)
+                if (p != null && p.EhMachadoCaindo && p.transform.position.y >= y) p.Queimar();
             yield return null;
         }
 
-        Destroy(brilho.gameObject);
-        Destroy(corpo.gameObject);
+        // Some em chamas
+        const float sumir = 0.35f;
+        float f = 0f;
+        while (f < sumir)
+        {
+            f += Time.deltaTime;
+            float a = 1f - Mathf.Clamp01(f / sumir);
+            DefinirAlfa(cabeca, a);
+            foreach (SpriteRenderer sr in corpo) DefinirAlfa(sr, a);
+            yield return null;
+        }
+
+        Destroy(cabeca.gameObject);
+        foreach (SpriteRenderer sr in corpo) Destroy(sr.gameObject);
         ComecarRecarga();
     }
 
-    // ---------- Iara: cura a árvore e os arqueiros ----------
-
-    private void Iara()
+    private static void PosicionarSerpente(SpriteRenderer cabeca, SpriteRenderer[] corpo, List<Vector3> caminho,
+                                           Sprite[] cabecas, Sprite[] corpos, float t)
     {
-        if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX(AudioManager.Instance.buyUpgradeClip);
-        float cura = Herois.IaraCura();
-        Color agua = new Color(0.45f, 0.85f, 1f, 0.9f);
+        Vector3 c = caminho[caminho.Count - 1];
+        Vector3 dirCabeca = c - PontoAtras(caminho, 0.3f);
+        cabeca.transform.position = c;
+        cabeca.transform.rotation = Girar(dirCabeca);
+        cabeca.sprite = Quadro(cabecas, (int)(t * 8f)); // abre a boca e cospe fogo
 
+        for (int i = 0; i < corpo.Length; i++)
+        {
+            float dist = BoitataEspaco * (i + 0.8f);
+            Vector3 p = PontoAtras(caminho, dist);
+            Vector3 dir = PontoAtras(caminho, dist - 0.3f) - PontoAtras(caminho, dist + 0.3f);
+            corpo[i].transform.position = p;
+            corpo[i].transform.rotation = Girar(dir);
+            corpo[i].sprite = Quadro(corpos, (int)(t * 10f) + i); // chamas tremulando, cada pedaço num quadro
+        }
+    }
+
+    // Ponto do caminho a "distancia" atrás da cabeça
+    private static Vector3 PontoAtras(List<Vector3> caminho, float distancia)
+    {
+        if (distancia <= 0f) return caminho[caminho.Count - 1];
+        float resta = distancia;
+        for (int i = caminho.Count - 1; i > 0; i--)
+        {
+            Vector3 a = caminho[i], b = caminho[i - 1];
+            float seg = Vector3.Distance(a, b);
+            if (seg >= resta && seg > 0f) return Vector3.Lerp(a, b, resta / seg);
+            resta -= seg;
+        }
+        return caminho[0] + Vector3.up * resta;
+    }
+
+    // A arte aponta para baixo (a serpente desce): gira para seguir a direção do movimento
+    private static Quaternion Girar(Vector3 direcao)
+    {
+        if (direcao.sqrMagnitude < 0.0001f) return Quaternion.identity;
+        float ang = Mathf.Atan2(direcao.y, direcao.x) * Mathf.Rad2Deg + 90f;
+        return Quaternion.Euler(0f, 0f, ang);
+    }
+
+    // ---------- Iara: surge, canta e cura a árvore e os arqueiros ----------
+
+    private const float IaraAltura = 2.6f;
+
+    private IEnumerator Iara()
+    {
+        Sprite[] q = _arte != null ? _arte.IaraQuadros : null;
+        Vector3 arvore = _levelManager != null && _levelManager.Arvore != null ? _levelManager.Arvore.transform.position : new Vector3(0f, -5.4f, 0f);
+        SpriteRenderer iara = NovoSprite("Iara", Quadro(q, 0), IaraAltura, 15);
+        iara.transform.position = arvore + new Vector3(0f, -1.3f, 0f);
+        DefinirAlfa(iara, 0f);
+
+        // Surge da água
+        float t = 0f;
+        while (t < 0.25f) { t += Time.deltaTime; DefinirAlfa(iara, t / 0.25f); yield return null; }
+        iara.sprite = Quadro(q, 1);
+        yield return new WaitForSeconds(0.3f);
+
+        // Canto: cura agora
+        iara.sprite = Quadro(q, 2);
+        if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX(AudioManager.Instance.buyUpgradeClip);
+        Curar(arvore);
+        yield return new WaitForSeconds(0.6f);
+
+        iara.sprite = Quadro(q, 1);
+        yield return new WaitForSeconds(0.25f);
+
+        // Mergulha e some
+        iara.sprite = Quadro(q, 3);
+        t = 0f;
+        while (t < 0.4f) { t += Time.deltaTime; DefinirAlfa(iara, 1f - t / 0.4f); yield return null; }
+        Destroy(iara.gameObject);
+        ComecarRecarga();
+    }
+
+    private void Curar(Vector3 arvore)
+    {
+        float cura = Herois.IaraCura();
         if (_levelManager != null && _levelManager.Arvore != null)
         {
             _levelManager.Arvore.Curar(cura);
-            StartCoroutine(Anel(_levelManager.Arvore.transform.position + Vector3.up * 0.5f, 3.2f, agua, 0.8f));
+            StartCoroutine(Onda(arvore + Vector3.up * 0.3f, 7f, 0.9f));
         }
 
         bool reviveu = !Herois.IaraRevive();
-        if (_levelManager != null)
+        if (_levelManager == null) return;
+        foreach (Shooter s in _levelManager.Arqueiros)
         {
-            foreach (Shooter s in _levelManager.Arqueiros)
+            if (s == null) continue;
+            Ally a = s.GetComponent<Ally>();
+            if (a == null) continue;
+            if (a.Vivo) a.Curar(cura);
+            else if (!reviveu)
             {
-                if (s == null) continue;
-                Ally a = s.GetComponent<Ally>();
-                if (a == null) continue;
-                if (a.Vivo) a.Curar(cura);
-                else if (!reviveu)
-                {
-                    a.Reviver(0.5f);
-                    reviveu = true;
-                }
-                else continue;
-                StartCoroutine(Anel(s.transform.position, 1.1f, agua, 0.6f));
+                a.Reviver(0.5f);
+                reviveu = true;
             }
+            else continue;
+            StartCoroutine(Onda(s.transform.position, 2.6f, 0.7f));
         }
-        ComecarRecarga();
+    }
+
+    // Onda de água com notas: cresce, gira devagar e some
+    private IEnumerator Onda(Vector3 centro, float larguraFinal, float tempo)
+    {
+        Sprite s = _arte != null ? _arte.IaraOnda : null;
+        if (s == null) yield break;
+        SpriteRenderer sr = NovoSprite("Iara_Onda", s, 1f, 14);
+        sr.transform.position = centro;
+        float largura = s.bounds.size.x;
+        float t = 0f;
+        while (t < tempo)
+        {
+            t += Time.deltaTime;
+            float k = Mathf.Clamp01(t / tempo);
+            float escala = Mathf.Lerp(0.3f, larguraFinal, 1f - (1f - k) * (1f - k)) / largura;
+            sr.transform.localScale = new Vector3(escala, escala, 1f);
+            sr.transform.rotation = Quaternion.Euler(0f, 0f, -40f * k);
+            DefinirAlfa(sr, k < 0.6f ? 1f : 1f - (k - 0.6f) / 0.4f);
+            yield return null;
+        }
+        Destroy(sr.gameObject);
     }
 
     // ---------- Curupira: lanças de fogo na trilha do Pajé ----------
 
     private const float CurupiraIntervalo = 0.5f;
     private const float CurupiraVelocidadeLanca = 16f;
+    private const float CurupiraAltura = 2.2f;
+    private const float LancaAltura = 1.3f;
 
     private IEnumerator Curupira()
     {
@@ -296,19 +403,30 @@ public class HeroiBatalha : MonoBehaviour
         float duracao = Herois.CurupiraDuracao();
         int dano = Herois.CurupiraDano();
 
-        // Marca provisória do Curupira: chama laranja pulsando na trilha
-        LineRenderer marca = NovaLinha("Curupira", 1);
-        marca.loop = true;
-        marca.widthMultiplier = 0.12f;
-        marca.colorGradient = Degrade(new Color(1f, 0.55f, 0.1f, 1f), new Color(1f, 0.2f, 0f, 1f));
-        if (DamagePopupManager.Instance != null)
-            DamagePopupManager.Instance.ShowText(LocalizationManager.Get("hero_curupira_call"), origem + Vector3.up * 0.5f);
+        Sprite[] q = _arte != null ? _arte.CurupiraQuadros : null;
+        SpriteRenderer cur = NovoSprite("Curupira", Quadro(q, 0), CurupiraAltura, 12);
+        cur.transform.position = origem;
+        Vector3 escala = cur.transform.localScale;
+        cur.transform.localScale = Vector3.zero;
+        cur.transform.DOScale(escala, 0.25f).SetEase(Ease.OutBack).SetLink(cur.gameObject);
 
-        float t = 0f, proximaLanca = 0f;
+        if (DamagePopupManager.Instance != null)
+            DamagePopupManager.Instance.ShowText(LocalizationManager.Get("hero_curupira_call"), origem + Vector3.up * (CurupiraAltura + 0.3f));
+
+        float t = 0f, proximaLanca = 0.3f, arremesso = -1f;
         while (t < duracao)
         {
             t += Time.deltaTime;
-            Circulo(marca, origem, 0.4f + Mathf.Sin(t * 8f) * 0.05f, 20);
+
+            // Quadros: 0-1 parado | 2-3 prepara | 4 solta a lança | 5 braço esticado
+            if (arremesso >= 0f)
+            {
+                arremesso += Time.deltaTime;
+                int quadro = arremesso < 0.07f ? 2 : arremesso < 0.14f ? 3 : arremesso < 0.21f ? 4 : 5;
+                cur.sprite = Quadro(q, quadro);
+                if (arremesso >= 0.33f) arremesso = -1f;
+            }
+            else cur.sprite = Quadro(q, (int)(t * 4f) % 2);
 
             proximaLanca -= Time.deltaTime;
             if (proximaLanca <= 0f && _levelManager != null)
@@ -319,33 +437,37 @@ public class HeroiBatalha : MonoBehaviour
                     if (e != null && e.transform.position.y > origem.y) { alvo = e; break; } // o mais perto
                 if (alvo != null)
                 {
-                    StartCoroutine(Lanca(origem, alvo, dano));
+                    arremesso = 0f;
+                    StartCoroutine(Lanca(origem + new Vector3(0.35f, CurupiraAltura * 0.75f, 0f), alvo, dano, 0.14f));
                     proximaLanca = CurupiraIntervalo;
                 }
             }
             yield return null;
         }
 
-        Destroy(marca.gameObject);
+        // Vai embora
+        float f = 0f;
+        while (f < 0.25f) { f += Time.deltaTime; DefinirAlfa(cur, 1f - f / 0.25f); yield return null; }
+        Destroy(cur.gameObject);
         ComecarRecarga();
     }
 
-    private IEnumerator Lanca(Vector3 origem, Enemy alvo, int dano)
+    private IEnumerator Lanca(Vector3 origem, Enemy alvo, int dano, float espera)
     {
-        LineRenderer lanca = NovaLinha("Lanca", 2);
-        lanca.widthCurve = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 0.3f));
-        lanca.widthMultiplier = 0.14f;
-        lanca.colorGradient = Degrade(new Color(1f, 0.95f, 0.6f, 1f), new Color(1f, 0.3f, 0f, 0.6f));
+        yield return new WaitForSeconds(espera); // sai da mão no quadro em que ele solta
+        if (alvo == null || !alvo.gameObject.activeInHierarchy) yield break;
 
+        SpriteRenderer lanca = NovoSprite("Curupira_Lanca", _arte != null ? _arte.CurupiraLanca : null, LancaAltura, 13);
         Vector3 ponta = origem;
+        lanca.transform.position = ponta;
         while (alvo != null && alvo.gameObject.activeInHierarchy)
         {
             Vector3 destino = alvo.transform.position;
+            Vector3 dir = destino - ponta;
             ponta = Vector3.MoveTowards(ponta, destino, CurupiraVelocidadeLanca * Time.deltaTime);
-            Vector3 dir = (destino - origem).normalized;
-            lanca.positionCount = 2;
-            lanca.SetPosition(0, ponta);
-            lanca.SetPosition(1, ponta - dir * 0.7f);
+            lanca.transform.position = ponta;
+            if (dir.sqrMagnitude > 0.0001f) // a arte aponta para cima
+                lanca.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg - 90f);
             if ((ponta - destino).sqrMagnitude < 0.01f)
             {
                 alvo.TakeDamage(dano);
@@ -356,7 +478,7 @@ public class HeroiBatalha : MonoBehaviour
         Destroy(lanca.gameObject);
     }
 
-    // ---------- Desenho provisório ----------
+    // ---------- Desenho ----------
 
     // Usa o material e a camada dos sprites da batalha (funciona no URP 2D e no build)
     private void PrepararDesenho()
@@ -370,62 +492,34 @@ public class HeroiBatalha : MonoBehaviour
         _ordem = referencia.sortingOrder + 10;
     }
 
-    private LineRenderer NovaLinha(string nome, int ordemExtra)
+    // Cria um sprite do tamanho pedido (altura em unidades do mundo)
+    private SpriteRenderer NovoSprite(string nome, Sprite sprite, float altura, int ordemExtra)
     {
         GameObject go = new GameObject(nome);
-        LineRenderer lr = go.AddComponent<LineRenderer>();
-        lr.useWorldSpace = true;
-        lr.numCapVertices = 4;
-        lr.numCornerVertices = 4;
-        lr.positionCount = 0;
-        if (_material != null) lr.sharedMaterial = _material;
-        lr.sortingLayerID = _camada;
-        lr.sortingOrder = _ordem + ordemExtra;
-        return lr;
-    }
-
-    private static void AplicarPontos(LineRenderer lr, List<Vector3> pontos)
-    {
-        lr.positionCount = pontos.Count;
-        for (int i = 0; i < pontos.Count; i++) lr.SetPosition(i, pontos[i]);
-    }
-
-    private static void Circulo(LineRenderer lr, Vector3 centro, float raio, int segmentos)
-    {
-        lr.positionCount = segmentos;
-        for (int i = 0; i < segmentos; i++)
+        SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = sprite;
+        if (_material != null) sr.sharedMaterial = _material;
+        sr.sortingLayerID = _camada;
+        sr.sortingOrder = _ordem + ordemExtra;
+        if (sprite != null && sprite.bounds.size.y > 0f)
         {
-            float a = i * Mathf.PI * 2f / segmentos;
-            lr.SetPosition(i, centro + new Vector3(Mathf.Cos(a) * raio, Mathf.Sin(a) * raio, 0f));
+            float e = altura / sprite.bounds.size.y;
+            go.transform.localScale = new Vector3(e, e, 1f);
         }
+        return sr;
     }
 
-    // Anel de água que cresce e some
-    private IEnumerator Anel(Vector3 centro, float raioFinal, Color cor, float tempo)
+    private static Sprite Quadro(Sprite[] quadros, int indice)
     {
-        LineRenderer lr = NovaLinha("Anel", 0);
-        lr.loop = true;
-        float t = 0f;
-        while (t < tempo)
-        {
-            t += Time.deltaTime;
-            float k = t / tempo;
-            lr.widthMultiplier = Mathf.Lerp(0.25f, 0.04f, k);
-            Color c = cor;
-            c.a = cor.a * (1f - k);
-            lr.startColor = lr.endColor = c;
-            Circulo(lr, centro, Mathf.Lerp(0.2f, raioFinal, k), 32);
-            yield return null;
-        }
-        Destroy(lr.gameObject);
+        if (quadros == null || quadros.Length == 0) return null;
+        return quadros[((indice % quadros.Length) + quadros.Length) % quadros.Length];
     }
 
-    private static Gradient Degrade(Color inicio, Color fim)
+    private static void DefinirAlfa(SpriteRenderer sr, float alfa)
     {
-        Gradient g = new Gradient();
-        g.SetKeys(
-            new[] { new GradientColorKey(inicio, 0f), new GradientColorKey(fim, 1f) },
-            new[] { new GradientAlphaKey(inicio.a, 0f), new GradientAlphaKey(fim.a, 1f) });
-        return g;
+        if (sr == null) return;
+        Color c = sr.color;
+        c.a = Mathf.Clamp01(alfa);
+        sr.color = c;
     }
 }

@@ -77,6 +77,9 @@ public class ComboManager : MonoBehaviour
     {
         Combo++;
         if (Combo > MelhorCombo) MelhorCombo = Combo;
+        // Recorde geral: vai para o save junto com o próximo salvamento (fim de onda / game over)
+        if (SaveManager.Instance != null && Combo > SaveManager.Instance.dados.MelhorCombo)
+            SaveManager.Instance.dados.MelhorCombo = Combo;
 
         if (CameraShakeManager.Instance != null)
             CameraShakeManager.Instance.ParryShake();

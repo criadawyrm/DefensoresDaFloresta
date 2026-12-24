@@ -130,6 +130,8 @@ public static class LocalizationManager
         { "shield_broken",      new string[] { "ESCUDO QUEBRADO!", "SHIELD BROKEN!" } },
         { "combo_label",        new string[] { "COMBO", "COMBO" } },
         { "combo_bonus",        new string[] { "+{0}% diamantes", "+{0}% diamonds" } },
+        { "menu_wave",          new string[] { "Onda {0}", "Wave {0}" } },
+        { "menu_best_combo",    new string[] { "Melhor combo: x{0}", "Best combo: x{0}" } },
         { "store_title_arrows", new string[] { "FLECHAS DE PODER", "POWER ARROWS" } },
         { "store_title_heroes", new string[] { "HERÓIS", "HEROES" } },
         { "txt_equipar",        new string[] { "EQUIPAR", "EQUIP" } },

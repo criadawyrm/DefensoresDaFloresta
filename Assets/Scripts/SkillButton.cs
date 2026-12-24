@@ -26,10 +26,24 @@ public class SkillButton : MonoBehaviour
     [SerializeField] private Sprite _iconeIara;
     [SerializeField] private Sprite _iconeCurupira;
 
+    [Header("Arte dos heróis na batalha")]
+    [SerializeField] private Sprite[] _boitataCabeca;
+    [SerializeField] private Sprite[] _boitataCorpo;
+    [SerializeField] private Sprite[] _curupira;      // 0-1 parado, 2-4 arremesso, 5 braço esticado
+    [SerializeField] private Sprite _curupiraLanca;
+    [SerializeField] private Sprite[] _iara;          // surge, canta, canta forte, mergulha
+    [SerializeField] private Sprite _iaraOnda;
+
     // Usados pelo HeroiBatalha para montar o botão do herói igual a este
     public Button Botao => _button;
     public Image Icone => _icone;
     public Image Overlay => _cooldownOverlay;
+    public Sprite[] BoitataCabeca => _boitataCabeca;
+    public Sprite[] BoitataCorpo => _boitataCorpo;
+    public Sprite[] CurupiraQuadros => _curupira;
+    public Sprite CurupiraLanca => _curupiraLanca;
+    public Sprite[] IaraQuadros => _iara;
+    public Sprite IaraOnda => _iaraOnda;
     public Sprite IconeHeroi(TipoHeroi h)
     {
         switch (h)

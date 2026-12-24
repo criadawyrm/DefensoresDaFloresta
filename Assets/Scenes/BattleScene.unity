@@ -1826,6 +1826,30 @@ MonoBehaviour:
   _iconeBoitata: {fileID: 21300000, guid: a54cc8051e7317b46b47f4fdf74c1a63, type: 3}
   _iconeIara: {fileID: 21300000, guid: 5b3e1a5ae7f5e8f4898b6bf2051c0504, type: 3}
   _iconeCurupira: {fileID: 21300000, guid: 9ea416359a1da544cb1243d14f58ccff, type: 3}
+  _boitataCabeca:
+  - {fileID: 21735700, guid: 32a9ab521a165644eb1ce0d72eb433af, type: 3}
+  - {fileID: 21735701, guid: 32a9ab521a165644eb1ce0d72eb433af, type: 3}
+  - {fileID: 21735702, guid: 32a9ab521a165644eb1ce0d72eb433af, type: 3}
+  - {fileID: 21735703, guid: 32a9ab521a165644eb1ce0d72eb433af, type: 3}
+  _boitataCorpo:
+  - {fileID: 21735704, guid: 32a9ab521a165644eb1ce0d72eb433af, type: 3}
+  - {fileID: 21735705, guid: 32a9ab521a165644eb1ce0d72eb433af, type: 3}
+  - {fileID: 21735706, guid: 32a9ab521a165644eb1ce0d72eb433af, type: 3}
+  - {fileID: 21735707, guid: 32a9ab521a165644eb1ce0d72eb433af, type: 3}
+  _curupira:
+  - {fileID: 21409900, guid: 581f5689b6ab59b4db5dcad70e7e8f09, type: 3}
+  - {fileID: 21409901, guid: 581f5689b6ab59b4db5dcad70e7e8f09, type: 3}
+  - {fileID: 21409902, guid: 581f5689b6ab59b4db5dcad70e7e8f09, type: 3}
+  - {fileID: 21409903, guid: 581f5689b6ab59b4db5dcad70e7e8f09, type: 3}
+  - {fileID: 21409904, guid: 581f5689b6ab59b4db5dcad70e7e8f09, type: 3}
+  - {fileID: 21409905, guid: 581f5689b6ab59b4db5dcad70e7e8f09, type: 3}
+  _curupiraLanca: {fileID: 21300000, guid: 1cbf0c719185dfd489e15d23ff6b3c59, type: 3}
+  _iara:
+  - {fileID: 21605800, guid: 2b16b68bbbd9c4d4da20dbce3a88c691, type: 3}
+  - {fileID: 21605801, guid: 2b16b68bbbd9c4d4da20dbce3a88c691, type: 3}
+  - {fileID: 21605802, guid: 2b16b68bbbd9c4d4da20dbce3a88c691, type: 3}
+  - {fileID: 21605803, guid: 2b16b68bbbd9c4d4da20dbce3a88c691, type: 3}
+  _iaraOnda: {fileID: 21300000, guid: 671e94ec6fefea449bcbf87b95663ecc, type: 3}
   _flechaDeTeste: 0
 --- !u!1 &519420028
 GameObject:

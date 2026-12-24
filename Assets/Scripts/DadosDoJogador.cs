@@ -54,6 +54,7 @@ public class DadosDoJogador
 
     public int ActualWave;
     public int MaxWave = 1;
+    public int MelhorCombo = 0; // recorde de reflexos seguidos (mostrado no menu)
 
     public int TutorialCompleted = 0;
 
