@@ -100,15 +100,15 @@ public static class LocalizationManager
         { "settings_restart_btn",   new string[] { "Reiniciar", "Restart" } },
 
         { "tutorial_speaker_archer", new string[] { "Arqueiro", "Archer" } },
-        { "tutorial_speaker_paje",   new string[] { "Pajé", "Shaman" } },
-        { "tutorial_conversation0",   new string[] { "Pajé! Os lenhadores voltaram para derrubar nossa árvore sagrada!", "Shaman! The lumberjacks are back to cut down our sacred tree!" } },
+        { "tutorial_speaker_paje",   new string[] { "Pajé", "Pajé" } },
+        { "tutorial_conversation0",   new string[] { "Pajé! Os lenhadores voltaram para derrubar nossa árvore sagrada!", "Pajé! The lumberjacks are back to cut down our sacred tree!" } },
         { "tutorial_conversation1",   new string[] { "Não se preocupem. Sempre enfrentamos essa ameaça, e não será hoje que eles vão passar.", "Don't worry. We have always faced this threat, and today they will not get through." } },
         { "tutorial_conversation2",   new string[] { "Precisamos proteger os arqueiros para que eles consigam derrubar os lenhadores.", "We must protect the archers so they can take down the lumberjacks." } },
         { "tutorial_conversation3",   new string[] { "E, com nosso escudo mágico, podemos devolver os machados arremessados pelos lenhadores.", "And with our magic shield, we can send the lumberjacks' axes right back at them." } },
         { "tutorial_conversation4",   new string[] { "Toque no lado ESQUERDO da tela para me mover para a esquerda!", "Tap the LEFT side of the screen to move me left!" } },
         { "tutorial_conversation5",   new string[] { "Excelente! Agora toque no lado DIREITO para me levar de volta ao centro!", "Excellent! Now tap the RIGHT side to bring me back to the center!" } },
         { "tutorial_conversation6",   new string[] { "Muito bem! Toque no lado DIREITO de novo para me mover para a direita!", "Well done! Tap the RIGHT side again to move me right!" } },
-        { "tutorial_conversation7",   new string[] { "Estamos prontos! Com a força do nosso Pajé, vamos defender nossa árvore sagrada!", "We are ready! With the strength of our Shaman, we will defend our sacred tree!" } },
+        { "tutorial_conversation7",   new string[] { "Estamos prontos! Com a força do nosso Pajé, vamos defender nossa árvore sagrada!", "We are ready! With the strength of our Pajé, we will defend our sacred tree!" } },
 
         { "info_flecha_fogo",   new string[] { "Flecha de Fogo: as flechas causam muito mais dano.", "Fire Arrow: arrows deal much more damage." } },
         { "info_flecha_raio",   new string[] { "Flecha de Raio: um raio atinge todos os lenhadores da trilha.", "Lightning Arrow: a bolt hits every lumberjack in the lane." } },
