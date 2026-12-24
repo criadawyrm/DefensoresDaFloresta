@@ -152,9 +152,15 @@ public class MenuManager : MonoBehaviour
             _modoTesteTexto.fontSizeMax = Mathf.Max(_modoTesteTexto.fontSize, 30f);
         }
         AtualizarBotaoModoTeste();
+        LocalizationManager.OnLanguageChanged += AtualizarBotaoModoTeste; // troca de idioma com o botão na tela
 #if UNITY_EDITOR
         Debug.Log("[Modo Teste] Botão criado abaixo do RESET. Modo teste: " + (SaveManager.Instance.dados.modoTeste ? "LIGADO" : "DESLIGADO"));
 #endif
+    }
+
+    private void OnDestroy()
+    {
+        LocalizationManager.OnLanguageChanged -= AtualizarBotaoModoTeste;
     }
 
     private void AlternarModoTeste()

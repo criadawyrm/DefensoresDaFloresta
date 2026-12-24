@@ -38,11 +38,30 @@ public class TutorialManager : MonoBehaviour
     private void OnEnable()
     {
         ShieldController.OnShieldMovedToLane += HandleShieldMove;
+        LocalizationManager.OnLanguageChanged += AoTrocarIdioma;
     }
 
     private void OnDisable()
     {
         ShieldController.OnShieldMovedToLane -= HandleShieldMove;
+        LocalizationManager.OnLanguageChanged -= AoTrocarIdioma;
+    }
+
+    // Idioma trocado na pausa durante o tutorial: reescreve a fala atual já completa
+    private void AoTrocarIdioma()
+    {
+        if (_lastSpeaker == null || _dialogText == null || !_dialogText.gameObject.activeInHierarchy) return;
+        _typingTween?.Kill();
+        _dialogText.text = TextoDaFala(_lastSpeaker);
+        _dialogText.maxVisibleCharacters = 99999;
+    }
+
+    private string TextoDaFala(Sprite speaker)
+    {
+        string nameKey = speaker == _dialogSpritesPaje ? "tutorial_speaker_paje" : "tutorial_speaker_archer";
+        string color = ColorUtility.ToHtmlStringRGB(_speakerNameColor);
+        return $"<b><color=#{color}>{LocalizationManager.Get(nameKey)}</color></b>\n"
+             + LocalizationManager.Get($"tutorial_conversation{_tutorialStep}");
     }
 
     public void StartTutorialSequence()
@@ -187,10 +206,7 @@ public class TutorialManager : MonoBehaviour
             _lastSpeaker = speaker;
         }
 
-        string nameKey = speaker == _dialogSpritesPaje ? "tutorial_speaker_paje" : "tutorial_speaker_archer";
-        string color = ColorUtility.ToHtmlStringRGB(_speakerNameColor);
-        _dialogText.text = $"<b><color=#{color}>{LocalizationManager.Get(nameKey)}</color></b>\n"
-                         + LocalizationManager.Get($"tutorial_conversation{_tutorialStep}");
+        _dialogText.text = TextoDaFala(speaker);
 
         // Efeito de digitação
         _typingTween?.Kill();
